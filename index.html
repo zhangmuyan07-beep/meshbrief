@@ -1,0 +1,949 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f6f8fb">
+<title>MeshBrief · 把一句话变成 3D 建模提示词</title>
+<meta name="description" content="把你的想法整理成可复制的三维建模、精修、材质和拆解提示词。Turn everyday language into a precise 3D modeling prompt. Local, bilingual, offline.">
+<meta property="og:title" content="MeshBrief · 3D 建模提示词生成器">
+<meta property="og:description" content="Describe a model in your own words. Get a structured 3D modeling prompt. 中文 / English · 完全本地运行">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2040%2040%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20fill%3D%22none%22%20aria-hidden%3D%22true%22%3E%3Cpath%20d%3D%22M2%2011%2020%201l18%2010-18%2010z%22%20fill%3D%22%23244fe9%22%2F%3E%3Cpath%20d%3D%22M2%2016l18%2010%2018-10v6L20%2032%202%2022z%22%20fill%3D%22%23244fe9%22%2F%3E%3Cpath%20d%3D%22M2%2026l18%2010%2018-10v4L20%2040%202%2030z%22%20fill%3D%22%23244fe9%22%2F%3E%3Cpath%20d%3D%22m2%2016%2018%2010v6L2%2022zm0%2010%2018%2010v4L2%2030z%22%20fill%3D%22%231232a4%22%2F%3E%3C%2Fsvg%3E">
+<style>:root{
+ color-scheme:light;--bg:#f6f8fb;--ink:#152338;--blue:#264ee6;--soft:#54647a;--line:#d6dfea;
+ --sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",Arial,sans-serif;
+ --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+ font:16px/1.55 var(--sans);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;
+}
+*{box-sizing:border-box}
+body,p,h1,h2,h3,button,textarea{margin:0}
+body{min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+button,a,svg{flex-shrink:0}
+button,a{display:inline-flex;align-items:center;justify-content:center;gap:.48em;font-weight:550;letter-spacing:-.006em;cursor:pointer;border:0;background:none;color:inherit;padding:0;text-decoration:none;-webkit-tap-highlight-color:transparent}
+button:hover,a:hover{color:var(--blue)}
+button:active,a:active{opacity:.77}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,#preview:focus-visible{outline:3px solid #224cf4;outline-offset:3px;border-radius:5px}
+button svg,a svg,footer svg{width:1.22em;height:1.22em;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.sr,.symbols{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+::selection{color:#0e234c;background:#c7d9ff}
+.shell{width:min(88.6%,1296px);margin-inline:auto}
+.top,nav,.brand,.figure-head,.figure-foot,.controls,footer,footer>span,#actions,.result-top,.dialog-title,.buttons{display:flex;align-items:center;justify-content:space-between}
+.top{height:clamp(78px,11vh,105px)}
+.brand{font:750 26px/1 var(--sans);letter-spacing:-1.25px;gap:10px}
+.brand svg{width:38px;height:38px}
+nav{gap:30px;font-size:14px}
+nav>*{min-height:42px}
+.repo svg{width:14px;height:14px}
+#language{position:relative;padding-left:25px}
+#language:before{content:"";position:absolute;width:1px;left:0;height:16px;background:#c3cedc}
+main{flex:1;display:grid;grid-template-columns: .944fr 1.08fr;align-items:center;gap:clamp(38px,5.5vw,90px);padding:clamp(28px,5vh,68px) 0 clamp(42px,7vh,115px)}
+.start,.stage{min-width:0}
+h1{font-size:clamp(43px,4.45vw,69px);font-weight:780;line-height:1.16;letter-spacing:-.053em}
+h1 span{display:block}
+h1 span+span{color:var(--blue);margin-top:5px}
+html[lang=en] h1{font-size:clamp(38px,4.08vw,63px);line-height:1.03;letter-spacing:-.055em}
+.intro{color:var(--soft);font-size:clamp(15px,1.23vw,18px);line-height:1.8;margin:21px 0 26px;text-wrap:pretty}
+html[lang=en] .intro{line-height:1.55}
+#editor{position:relative;border:1px solid #c7d2e1;background:white;border-radius:16px;box-shadow:0 12px 38px #2c457209,0 2px 4px #2c457206;transition:border-color .16s,box-shadow .16s;overflow:hidden}
+#editor:focus-within{border-color:#5a79e9;box-shadow:0 0 0 3px #254ee70b,0 8px 26px #2c457209}
+textarea{display:block;width:100%;background:transparent;font-size:17px;resize:none;outline:none;border:none;padding:19px 21px 5px;line-height:1.67;height:clamp(142px,18vh,180px)}
+textarea:not(:placeholder-shown){padding-right:44px}
+textarea::placeholder{color:#7e8b9f;opacity:1}
+#clear{position:absolute;right:7px;top:9px}
+.controls{padding:12px 14px 14px 21px;gap:10px}
+.primary,.example{color:white;background:var(--blue);padding:0 19px;min-height:46px;line-height:1.25;gap:15px;font-size:15px;border-radius:10px;box-shadow:0 2px 2px #214ae515;transition:background .16s}
+.primary:hover{color:white;background:#1339c9}
+.primary svg,.example svg{width:18px;height:18px;stroke-width:2}
+.sub,#quick,#restore{font-size:14px;color:var(--soft)}
+.sub{min-height:41px}
+.sub:hover{color:var(--blue)}
+#count{font:600 11px/18px var(--mono);color:white;background:var(--blue);width:18px;border-radius:99px}
+#warning,#copy-note{font-size:14px;line-height:1.55;color:#9c3b13}
+#warning{margin-top:10px}
+#quick{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:21px}
+#quick>span{margin-right:3px}
+#quick button{background:#fff;border:1px solid #dae1eb;color:#35435c;border-radius:8px;padding:0 13px;min-height:36px;font-size:13px;line-height:1.3}
+#quick button:hover{background:#eef3ff;color:var(--blue);border-color:#b1c3ff}
+#quick #library{background:none;border-color:transparent;color:var(--blue);padding-inline:7px}
+#restore{margin-top:10px;text-decoration:underline;text-underline-offset:2px}
+.panel{height:clamp(520px,43.6vw,642px);overflow:hidden;border:1px solid #d2deef;border-radius:22px;display:flex;flex-direction:column}
+#diagram{position:relative;isolation:isolate;background:radial-gradient(ellipse at 77% 76%,#c4d8fc96,transparent 56%),linear-gradient(143deg,#eff6ff,#e1ebf9)}
+#diagram:before{position:absolute;content:"";inset:0;z-index:-1;background-image:linear-gradient(#617fac14 1px,transparent 1px),linear-gradient(90deg,#617fac14 1px,transparent 1px);background-size:29px 29px;background-position:50% 50%;mask-image:linear-gradient(transparent,#000 25%,#000 80%,transparent)}
+.figure-head{padding:27px 29px 0;z-index:1}
+.figure-head small{display:block;font:550 11px var(--mono);letter-spacing:.095em;color:#48638b;margin-bottom:7px}
+h2{font-size:21px;line-height:1.35;letter-spacing:-.035em;font-weight:710}
+.example{background:#ffffffbc;color:#1d46d8;box-shadow:none;border:1px solid #c4d5ef;min-height:39px;font-size:14px;padding:0 14px;gap:10px}
+.example:hover{background:white}
+#art{flex:1;min-height:0;display:grid;align-items:center;justify-items:center;position:relative}
+.lens{vertical-align:middle;position:absolute;width:105%;height:109%;overflow:visible}
+.figure-foot{z-index:1;align-self:center;gap:14px;width:76%;max-width:398px;padding-bottom:20px}
+.figure-foot button{font-size:13px;color:#334d71;min-height:36px}
+#spread{display:block;flex:1;min-width:0;cursor:ew-resize;appearance:none;height:30px;background:transparent;--v:100%}
+#spread::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--blue) var(--v),#a4b7d2 var(--v));height:3px;border-radius:10px}
+#spread::-moz-range-track{background:linear-gradient(to right,var(--blue) var(--v),#a4b7d2 var(--v));height:3px;border-radius:10px}
+#spread::-webkit-slider-thumb{appearance:none;width:16px;height:16px;margin-top:-6.5px;background:white;border:4px solid var(--blue);border-radius:50%;box-shadow:0 1px 4px #0b29814d}
+#spread::-moz-range-thumb{width:9px;height:9px;background:white;border:4px solid var(--blue);border-radius:50%}
+footer{gap:10px;padding:24px 0 30px;border-top:1px solid var(--line);font-size:13px;color:#617189}
+footer>span{gap:7px}
+footer a{font-weight:500}
+#result{background:white;box-shadow:0 4px 16px #15346807}
+.result-top{padding:23px 25px 0;gap:10px}
+#rt:focus{outline:none}
+.seg{margin-left:auto;display:flex;align-items:center;gap:2px;font-size:13px;border-radius:9px;background:#eff2f7;padding:3px}
+.seg button{padding:0 13px;min-height:30px;border-radius:6px;color:#556479}
+.seg button[aria-pressed=true]{background:white;box-shadow:0 1px 5px #15295218;color:var(--blue)}
+.square{width:33px;height:33px;font-size:15px;color:var(--soft);border-radius:7px}
+.square:hover{background:#eff2f7}
+#detected{color:var(--blue);align-self:flex-start;font-size:13px;margin:4px 24px 8px;text-align:left;flex-shrink:0;gap:11px}
+#preview{flex:1;font-size:15px;line-height:1.78;padding:0 26px 16px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;overflow-wrap:anywhere;border-block:1px solid #e5eaf3;white-space:pre-wrap;user-select:text;outline-offset:-4px}
+#preview strong{display:block;font-size:16px;color:var(--ink);margin:17px 0 4px}
+#preview p{color:#35455c}
+#actions{gap:15px;padding:16px 23px}
+#copy-note{padding:0 24px 14px}
+dialog{width:min(580px,92vw);max-height:88svh;overflow:auto;color:var(--ink);border:1px solid var(--line);background:white;padding:25px 28px 28px;border-radius:20px;box-shadow:0 18px 60px #05173724}
+dialog::backdrop{background:rgba(12,26,52,.38)}
+dialog:has(#cards:not([hidden])){width:min(870px,94vw)}
+.dialog-title{margin-bottom:20px}
+dialog p{color:var(--soft);line-height:1.7;font-size:15px}
+#cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#cards button{border:1px solid #dae1eb;border-radius:11px;min-width:0;font-size:16px;display:block;text-align:left;padding:16px 16px 18px}
+#cards button:hover{border-color:#98b3fd;background:#f3f7ff}
+#cards p{font-size:13px;font-weight:400;margin-top:7px;line-height:1.65;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#cards b{font:12px var(--mono);margin-right:8px;color:var(--blue)}
+#help h3{font-size:16px;letter-spacing:-.02em;margin:18px 0 3px}
+#fields{margin:18px 0}
+#fields label{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:560;font-size:15px;padding:8px 0}
+select{font-size:15px;width:58%;max-width:270px;padding:7px 10px;min-height:40px;background:white;border:1px solid #cbd6e5;border-radius:8px;font-weight:400}
+.buttons{border-top:1px solid var(--line);padding-top:20px}
+@media(max-width:1080px){
+ .shell{width:92%}main{gap:30px}.figure-head{padding:23px 21px 0}
+ .panel{height:510px}.lens{width:110%}#quick{gap:6px}#quick button{padding-inline:10px}
+ html[lang=en] #quick>span{display:none}
+}
+@media(max-width:830px){
+ .shell{width:min(90%,595px)}.top{height:76px}nav{gap:20px}
+ main{grid-template-columns:1fr;gap:38px;padding:32px 0 40px}
+ .panel{height:clamp(425px,83vw,565px);border-radius:18px}
+ .lens{width:103%;height:107%}h1,html[lang=en] h1{font-size:clamp(41px,8vw,60px)}
+ .intro{max-width:520px}#editor textarea{height:147px}
+ #result{height:clamp(430px,82svh,670px);scroll-margin-top:12px}
+ #viewer{scroll-margin-top:12px}
+ #cards{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:540px){
+ .top{height:68px}.brand{font-size:21px;gap:6px;letter-spacing:-1px}.brand svg{width:30px;height:30px}
+ nav{font-size:13px;gap:15px}#language{padding-left:0}#language:before,#language svg{display:none}
+ .repo{gap:2px}.repo svg{width:12px;height:12px}
+ main{padding:24px 0 35px;gap:30px}
+ h1,html[lang=en] h1{font-size:clamp(37px,10vw,48px)}
+ html[lang=en] h1{font-size:clamp(31px,8.6vw,46px)}
+ .intro{font-size:15px;margin:16px 0 19px;line-height:1.68}
+ #editor{border-radius:13px}
+ #editor textarea{height:134px;font-size:16px;padding:14px 16px 0}
+ #editor textarea:not(:placeholder-shown){padding-right:36px}
+ #clear{right:3px;top:5px}
+ .controls{padding:10px 11px 11px 15px}
+ .primary{padding-inline:15px;min-height:44px;font-size:14px;gap:9px}
+ #quick{font-size:12px;gap:5px;margin-top:16px}
+ #quick button,#quick #library{font-size:12px;padding-inline:9px}
+ #quick>span{margin-right:0}
+ .figure-head{padding:18px 17px 0}
+ .figure-head small{font-size:10px;margin-bottom:4px}
+ .example{font-size:13px;gap:6px;padding-inline:11px;min-height:36px}
+ .example svg{width:15px;height:15px}
+ h2{font-size:18px}
+ .figure-foot{padding-bottom:11px;width:83%;gap:10px}
+ #diagram{height:clamp(338px,93vw,472px)}
+ .result-top{padding:16px 14px 0 17px;gap:6px}
+ #detected{margin:4px 17px;max-width:92%}
+ #actions{padding:12px 15px}
+ #preview{padding:0 17px 18px;font-size:15px}
+ footer{font-size:12px;padding:20px 0 25px}
+ dialog{padding:18px}#cards{gap:7px}#cards button{font-size:14px;padding:12px 9px}#cards b{display:none}#cards p{font-size:12px}
+}
+@media(max-width:385px){
+ .shell{width:92%}nav{gap:10px;font-size:12px}
+ .brand{font-size:19px}.brand svg{width:27px;height:27px}
+ #quick>span,#quick #library svg,footer svg{display:none}
+ #quick button,#quick #library{font-size:12px;padding-inline:7px}
+ .seg button{padding-inline:9px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}</style>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+<symbol id="up" viewBox="0 0 24 24"><path d="m5 19 14-14M6 5h13v13"/></symbol>
+<symbol id="sliders" viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></symbol>
+<symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+<symbol id="duplicate" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+<symbol id="translate" viewBox="0 0 24 24"><path d="M2 5h12M8 2v3m3 0c-.6 5-3.6 9-8 11m1-8c1 3 3 5 6 7m2 6L17 9l5 12m-8-4h6"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+</defs></svg>
+<header class="shell top">
+  <div class="brand"><svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" fill="none" aria-hidden="true"><path d="M2 11 20 1l18 10-18 10z" fill="#244fe9"/><path d="M2 16l18 10 18-10v6L20 32 2 22z" fill="#244fe9"/><path d="M2 26l18 10 18-10v4L20 40 2 30z" fill="#244fe9"/><path d="m2 16 18 10v6L2 22zm0 10 18 10v4L2 30z" fill="#1232a4"/></svg><span>MeshBrief</span></div>
+  <nav>
+    <button id="how" data-k="help"></button>
+    <a href="https://github.com/zhangmuyan07-beep/meshbrief" target="_blank" rel="noopener noreferrer" class="repo">GitHub <svg><use href="#up"/></svg></a>
+    <button id="language"><svg><use href="#translate"/></svg><span data-k="lang"></span></button>
+  </nav>
+</header>
+<main class="shell">
+ <section class="start" aria-labelledby="headline">
+   <h1 id="headline"><span data-k="h1"></span><span data-k="h2"></span></h1>
+   <p class="intro" data-k="subtitle"></p>
+   <div id="editor">
+    <label class="sr" for="request" data-k="question"></label>
+    <textarea id="request" maxlength="5000" rows="5" dir="auto" spellcheck="false"></textarea>
+    <button id="clear" class="square" hidden><svg><use href="#x"/></svg></button>
+    <div class="controls">
+      <button id="tune" class="sub"><svg><use href="#sliders"/></svg><span data-k="options"></span><i id="count" hidden></i></button>
+      <button id="make" class="primary"><span data-k="generate"></span><svg><use href="#arrow"/></svg></button>
+    </div>
+   </div>
+   <p id="warning" role="alert" hidden></p>
+   <div id="quick"><span data-k="try"></span>
+      <button data-sample="hamlet"></button>
+      <button data-sample="beacon"></button>
+      <button id="library"><svg><use href="#grid"/></svg><span data-k="all"></span></button>
+   </div>
+   <button id="restore" hidden data-k="restore"></button>
+ </section>
+ <div class="stage" id="viewer">
+   <section id="diagram" class="panel">
+    <div class="figure-head">
+     <div><small>FIG. 01 &nbsp;/&nbsp; OPTICS</small><h2 data-k="lens"></h2></div>
+     <button class="example" data-sample="aperture"><span data-k="use"></span><svg><use href="#arrow"/></svg></button>
+    </div>
+    <div id="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 460" class="lens" fill="none" aria-hidden="true"><defs><linearGradient id="mb-steel" x2="0%" y2="100%"><stop offset="0" stop-color="#6d7d91"/><stop offset="0.17" stop-color="#d8e0eb"/><stop offset="0.33" stop-color="#ffffff"/><stop offset="0.5" stop-color="#a4b2c3"/><stop offset="0.67" stop-color="#7b8999"/><stop offset="0.83" stop-color="#95a7b8"/><stop offset="1" stop-color="#344c68"/></linearGradient><linearGradient id="mb-navy" x2="0%" y2="100%"><stop offset="0" stop-color="#091628"/><stop offset="0.17" stop-color="#32455a"/><stop offset="0.33" stop-color="#51647b"/><stop offset="0.5" stop-color="#243549"/><stop offset="0.67" stop-color="#131d2f"/><stop offset="0.83" stop-color="#233349"/><stop offset="1" stop-color="#0b1624"/></linearGradient><linearGradient id="mb-black" x2="90%" y2="100%"><stop offset="0" stop-color="#45586f"/><stop offset="0.33" stop-color="#1f2e41"/><stop offset="0.67" stop-color="#101e2d"/><stop offset="1" stop-color="#32445a"/></linearGradient><linearGradient id="mb-face" x2="90%" y2="100%"><stop offset="0" stop-color="#f5fcff"/><stop offset="0.33" stop-color="#9dabb8"/><stop offset="0.67" stop-color="#c0cbd7"/><stop offset="1" stop-color="#8192ac"/></linearGradient><linearGradient id="mb-brass" x2="90%" y2="100%"><stop offset="0" stop-color="#ffe1a3"/><stop offset="0.33" stop-color="#f8b65c"/><stop offset="0.67" stop-color="#e7983a"/><stop offset="1" stop-color="#966334"/></linearGradient><linearGradient id="mb-inner" x2="0%" y2="100%"><stop offset="0" stop-color="#0f1b35"/><stop offset="0.5" stop-color="#445873"/><stop offset="1" stop-color="#091424"/></linearGradient><linearGradient id="mb-copper" x2="0%" y2="100%"><stop offset="0" stop-color="#c48434"/><stop offset="0.2" stop-color="#ffe7a5"/><stop offset="0.4" stop-color="#dd9837"/><stop offset="0.6" stop-color="#90521b"/><stop offset="0.8" stop-color="#eda845"/><stop offset="1" stop-color="#70481e"/></linearGradient><linearGradient id="mb-rim" x2="0%" y2="100%"><stop offset="0" stop-color="#cee7fc"/><stop offset="0.25" stop-color="#7a9cec"/><stop offset="0.5" stop-color="#2759ac"/><stop offset="0.75" stop-color="#1c347a"/><stop offset="1" stop-color="#62c8ff"/></linearGradient><radialGradient id="mb-glass" cx=".39" cy=".34" r=".72"><stop stop-color="#203887"/><stop offset=".42" stop-color="#071733"/><stop offset=".68" stop-color="#1649ab"/><stop offset=".84" stop-color="#418ade"/><stop offset="1" stop-color="#152031"/></radialGradient></defs>
+  <g transform="translate(318 227) rotate(31)">
+    <path d="M-358 0H360 M-302 -111H300 M-300 111H304" stroke="#476d98" opacity=".4" stroke-dasharray="5 5"/>
+    <g stroke="#738faa" opacity=".65" stroke-width=".8"><path d="M-294 -64V64 M295 -64V64 M-302 -8L-286 8M287 -8L303 8"/></g>
+    <g data-pos="-199,-132" transform="translate(-199 0)"><path d="M-30 -89a45.92 89 0 1 1 0 178a45.92 89 0 1 1 0 -178zM-30 -54a27.86 54 0 1 1 0 108a27.86 54 0 1 1 0 -108z" fill="url(#mb-inner)" stroke="#1a314c" stroke-width="0.85" fill-rule="evenodd"/><path d="M-30 -54h30a27.86 54 0 0 1 0 108h-30a27.86 54 0 0 0 0 -108Z" fill="url(#mb-inner)" stroke="#172e48" stroke-width="0.9" /><path d="M-30 -89h30a45.92 89 0 0 0 0 178h-30a45.92 89 0 0 1 0 -178Z" fill="url(#mb-steel)" stroke="#172e48" stroke-width="0.9" /><path d="M0 -89a45.92 89 0 1 1 0 178a45.92 89 0 1 1 0 -178zM0 -54a27.86 54 0 1 1 0 108a27.86 54 0 1 1 0 -108z" fill="url(#mb-face)" stroke="#1a314c" stroke-width="0.85" fill-rule="evenodd"/><path d="M0 -87a44.89 87 0 1 1 0 174a44.89 87 0 1 1 0 -174zM0 -86.4a44.58 86.4 0 1 1 0 172.8a44.58 86.4 0 1 1 0 -172.8z" fill="#ffffffa8" stroke="none" stroke-width="0.85" fill-rule="evenodd"/><path d="M0 -55a28.38 55 0 1 1 0 110a28.38 55 0 1 1 0 -110zM0 -54a27.86 54 0 1 1 0 108a27.86 54 0 1 1 0 -108z" fill="#102037" stroke="none" stroke-width="0.85" fill-rule="evenodd"/><path d="M-11.88 88.82h-14M-14.76 88.3h-14M-17.61 87.42h-14M-20.42 86.2h-14M-23.19 84.64h-14M-25.91 82.75h-14M-28.55 80.53h-14M-31.12 77.99h-14M-33.61 75.15h-14M-35.99 72h-14M-38.27 68.58h-14M-40.44 64.88h-14M-42.48 60.92h-14M-44.39 56.73h-14M-46.15 52.31h-14M-47.77 47.69h-14M-49.24 42.88h-14M-50.55 37.89h-14M-51.7 32.76h-14M-52.68 27.5h-14M-53.48 22.13h-14M-54.11 16.68h-14M-54.56 11.15h-14M-54.83 5.59h-14M-54.92 0h-14M-54.83 -5.59h-14M-54.56 -11.15h-14M-54.11 -16.68h-14M-53.48 -22.13h-14M-52.68 -27.5h-14M-51.7 -32.76h-14M-50.55 -37.89h-14M-49.24 -42.88h-14M-47.77 -47.69h-14M-46.15 -52.31h-14M-44.39 -56.73h-14M-42.48 -60.92h-14M-40.44 -64.88h-14M-38.27 -68.58h-14M-35.99 -72h-14M-33.61 -75.15h-14M-31.12 -77.99h-14M-28.55 -80.53h-14M-25.91 -82.75h-14M-23.19 -84.64h-14M-20.42 -86.2h-14M-17.61 -87.42h-14M-14.76 -88.3h-14M-11.88 -88.82h-14" fill="none" stroke="#334b62" stroke-width="1.17" /><path d="M-12.85 88.76h-13M-15.72 88.17h-13M-18.56 87.23h-13M-21.37 85.96h-13M-24.13 84.34h-13M-26.83 82.38h-13M-29.47 80.11h-13M-32.03 77.51h-13M-34.49 74.62h-13M-36.86 71.42h-13M-39.12 67.95h-13M-41.26 64.2h-13M-43.28 60.21h-13M-45.16 55.97h-13M-46.91 51.52h-13M-48.5 46.86h-13M-49.94 42.02h-13M-51.23 37.01h-13M-52.34 31.85h-13M-53.29 26.57h-13M-54.06 21.18h-13M-54.66 15.71h-13M-55.08 10.18h-13M-55.32 4.61h-13M-55.38 -0.98h-13M-55.26 -6.57h-13M-54.96 -12.13h-13M-54.47 -17.64h-13M-53.81 -23.08h-13M-52.98 -28.43h-13M-51.97 -33.67h-13M-50.8 -38.78h-13M-49.46 -43.73h-13M-47.96 -48.51h-13M-46.31 -53.1h-13M-44.52 -57.48h-13M-42.59 -61.63h-13M-40.53 -65.54h-13M-38.34 -69.2h-13M-36.04 -72.57h-13M-33.64 -75.67h-13M-31.14 -78.46h-13M-28.56 -80.94h-13M-25.9 -83.11h-13M-23.17 -84.94h-13M-20.39 -86.44h-13M-17.57 -87.6h-13M-14.71 -88.42h-13M-11.84 -88.88h-13" fill="none" stroke="#ffffff69" stroke-width="0.66" /><path d="M-5 -94a48.5 94 0 1 1 0 188a48.5 94 0 1 1 0 -188zM-5 -59a30.44 59 0 1 1 0 118a30.44 59 0 1 1 0 -118z" fill="url(#mb-inner)" stroke="#1a314c" stroke-width="0.85" fill-rule="evenodd"/><path d="M-5 -59h7a30.44 59 0 0 1 0 118h-7a30.44 59 0 0 0 0 -118Z" fill="url(#mb-inner)" stroke="#172e48" stroke-width="0.9" /><path d="M-5 -94h7a48.5 94 0 0 0 0 188h-7a48.5 94 0 0 1 0 -188Z" fill="url(#mb-steel)" stroke="#172e48" stroke-width="0.9" /><path d="M2 -94a48.5 94 0 1 1 0 188a48.5 94 0 1 1 0 -188zM2 -59a30.44 59 0 1 1 0 118a30.44 59 0 1 1 0 -118z" fill="url(#mb-face)" stroke="#1a314c" stroke-width="0.85" fill-rule="evenodd"/><path d="M2 -92a47.47 92 0 1 1 0 184a47.47 92 0 1 1 0 -184zM2 -91.4a47.16 91.4 0 1 1 0 182.8a47.16 91.4 0 1 1 0 -182.8z" fill="#ffffffa8" stroke="none" stroke-width="0.85" fill-rule="evenodd"/><path d="M2 -60a30.96 60 0 1 1 0 120a30.96 60 0 1 1 0 -120zM2 -59a30.44 59 0 1 1 0 118a30.44 59 0 1 1 0 -118z" fill="#102037" stroke="none" stroke-width="0.85" fill-rule="evenodd"/><g transform="translate(38.01 25.65) scale(0.516 1) rotate(0)"><circle r="4.3" fill="#26374c"/><circle cx="-.2" cy="-.45" r="3.36" fill="#becbd9"/><path d="M-2.6 0h5.2" stroke="#364b65" stroke-width="1.4"/></g><g transform="translate(7.54 76.62) scale(0.516 1) rotate(57)"><circle r="4.3" fill="#26374c"/><circle cx="-.2" cy="-.45" r="3.36" fill="#becbd9"/><path d="M-2.6 0h5.2" stroke="#364b65" stroke-width="1.4"/></g><g transform="translate(-30.47 50.97) scale(0.516 1) rotate(114)"><circle r="4.3" fill="#26374c"/><circle cx="-.2" cy="-.45" r="3.36" fill="#becbd9"/><path d="M-2.6 0h5.2" stroke="#364b65" stroke-width="1.4"/></g><g transform="translate(-38.01 -25.65) scale(0.516 1) rotate(171)"><circle r="4.3" fill="#26374c"/><circle cx="-.2" cy="-.45" r="3.36" fill="#becbd9"/><path d="M-2.6 0h5.2" stroke="#364b65" stroke-width="1.4"/></g><g transform="translate(-7.54 -76.62) scale(0.516 1) rotate(228)"><circle r="4.3" fill="#26374c"/><circle cx="-.2" cy="-.45" r="3.36" fill="#becbd9"/><path d="M-2.6 0h5.2" stroke="#364b65" stroke-width="1.4"/></g><g transform="translate(30.47 -50.97) scale(0.516 1) rotate(285)"><circle r="4.3" fill="#26374c"/><circle cx="-.2" cy="-.45" r="3.36" fill="#becbd9"/><path d="M-2.6 0h5.2" stroke="#364b65" stroke-width="1.4"/></g><path d="M2 -68a35.09 68 0 1 1 0 136a35.09 68 0 1 1 0 -136zM2 -64a33.02 64 0 1 1 0 128a33.02 64 0 1 1 0 -128z" fill="#dba76a" stroke="#1a314c" stroke-width="0.85" fill-rule="evenodd"/></g><g data-pos="-116,-72" transform="translate(-116 0)"><path d="M-53 -103a53.15 103 0 1 1 0 206a53.15 103 0 1 1 0 -206zM-53 -68a35.09 68 0 1 1 0 136a35.09 68 0 1 1 0 -136z" fill="url(#mb-inner)" stroke="#1a314c" stroke-width="0.85" fill-rule="evenodd"/><path d="M-53 -68h28a35.09 68 0 0 1 0 136h-28a35.09 68 0 0 0 0 -136Z" fill="url(#mb-inner)" stroke="#172e48" stroke-width="0.9" /><path d="M-53 -103h28a53.15 103 0 0 0 0 206h-28a53.15 103 0 0 1 0 -206Z" fill="url(#mb-navy)" stroke="#172e48" stroke-width="0.9" /><path d="M-25 -103a53.15 103 0 1 1 0 206a53.15 103 0 1 1 0 -206zM-25 -68a35.09 68 0 1 1 0 136a35.09 68 0 1 1 0 -136z" fill="url(#mb-black)" stroke="#1a314c" stroke-width="0.85" fill-rule="evenodd"/><path d="M-25 -101a52.12 101 0 1 1 0 202a52.12 101 0 1 1 0 -202zM-25 -100.4a51.81 100.4 0 1 1 0 200.8a51.81 100.4 0 1 1 0 -200.8z" fill="#ffffffa8" stroke="none" stroke-width="0.85" fill-rule="evenodd"/><path d="M-25 -69a35.6 69 0 1 1 0 138a35.6 69 0 1 1 0 -138zM-25 -68a35.09 68 0 1 1 0 136a35.09 68 0 1 1 0 -136z" fill="#102037" stroke="none" stroke-width="0.85" fill-rule="evenodd"/><path d="M-32.59 102.95h-16M-34.18 102.82h-16M-35.76 102.59h-16M-37.35 102.26h-16M-38.92 101.85h-16M-40.49 101.34h-16M-42.05 100.75h-16M-43.6 100.06h-16M-45.14 99.29h-16M-46.67 98.42h-16M-48.18 97.47h-16M-49.67 96.43h-16M-51.16 95.31h-16M-52.62 94.1h-16M-54.06 92.8h-16M-55.48 91.42h-16M-56.88 89.96h-16M-58.26 88.42h-16M-59.61 86.8h-16M-60.94 85.1h-16M-62.24 83.33h-16M-63.51 81.48h-16M-64.76 79.56h-16M-65.97 77.57h-16M-67.15 75.5h-16M-68.3 73.37h-16M-69.42 71.18h-16M-70.5 68.92h-16M-71.54 66.6h-16M-72.55 64.22h-16M-73.53 61.78h-16M-74.46 59.29h-16M-75.36 56.74h-16M-76.21 54.15h-16M-77.03 51.5h-16M-77.8 48.81h-16M-78.53 46.07h-16M-79.22 43.3h-16M-79.87 40.48h-16M-80.47 37.63h-16M-81.03 34.74h-16M-81.55 31.83h-16M-82.02 28.88h-16M-82.44 25.91h-16M-82.82 22.92h-16M-83.15 19.91h-16M-83.43 16.87h-16M-83.67 13.83h-16M-83.86 10.77h-16M-84 7.7h-16M-84.09 4.62h-16M-84.14 1.54h-16M-84.14 -1.54h-16M-84.09 -4.62h-16M-84 -7.7h-16M-83.86 -10.77h-16M-83.67 -13.83h-16M-83.43 -16.87h-16M-83.15 -19.91h-16M-82.82 -22.92h-16M-82.44 -25.91h-16M-82.02 -28.88h-16M-81.55 -31.83h-16M-81.03 -34.74h-16M-80.47 -37.63h-16M-79.87 -40.48h-16M-79.22 -43.3h-16M-78.53 -46.07h-16M-77.8 -48.81h-16M-77.03 -51.5h-16M-76.21 -54.15h-16M-75.36 -56.74h-16M-74.46 -59.29h-16M-73.53 -61.78h-16M-72.55 -64.22h-16M-71.54 -66.6h-16M-70.5 -68.92h-16M-69.42 -71.18h-16M-68.3 -73.37h-16M-67.15 -75.5h-16M-65.97 -77.57h-16M-64.76 -79.56h-16M-63.51 -81.48h-16M-62.24 -83.33h-16M-60.94 -85.1h-16M-59.61 -86.8h-16M-58.26 -88.42h-16M-56.88 -89.96h-16M-55.48 -91.42h-16M-54.06 -92.8h-16M-52.62 -94.1h-16M-51.16 -95.31h-16M-49.67 -96.43h-16M-48.18 -97.47h-16M-46.67 -98.42h-16M-45.14 -99.29h-16M-43.6 -100.06h-16M-42.05 -100.75h-16M-40.49 -101.34h-16M-38.92 -101.85h-16M-37.35 -102.26h-16M-35.76 -102.59h-16M-34.18 -102.82h-16M-32.59 -102.95h-16" fill="none" stroke="#142337" stroke-width="1.17" /><path d="M-33.63 102.91h-15M-35.22 102.74h-15M-36.81 102.48h-15M-38.39 102.12h-15M-39.96 101.67h-15M-41.52 101.14h-15M-43.08 100.51h-15M-44.63 99.79h-15M-46.16 98.98h-15M-47.68 98.08h-15M-49.19 97.1h-15M-50.68 96.03h-15M-52.15 94.87h-15M-53.61 93.63h-15M-55.05 92.3h-15M-56.46 90.89h-15M-57.85 89.4h-15M-59.22 87.83h-15M-60.56 86.19h-15M-61.88 84.46h-15M-63.17 82.66h-15M-64.43 80.78h-15M-65.66 78.83h-15M-66.87 76.82h-15M-68.04 74.73h-15M-69.17 72.58h-15M-70.28 70.36h-15M-71.35 68.07h-15M-72.38 65.73h-15M-73.37 63.33h-15M-74.33 60.87h-15M-75.25 58.36h-15M-76.14 55.79h-15M-76.98 53.18h-15M-77.78 50.52h-15M-78.54 47.81h-15M-79.25 45.06h-15M-79.93 42.27h-15M-80.56 39.44h-15M-81.14 36.57h-15M-81.69 33.68h-15M-82.18 30.75h-15M-82.64 27.79h-15M-83.04 24.82h-15M-83.4 21.81h-15M-83.72 18.79h-15M-83.98 15.75h-15M-84.2 12.7h-15M-84.37 9.64h-15M-84.5 6.57h-15M-84.58 3.49h-15M-84.61 0.41h-15M-84.59 -2.67h-15M-84.53 -5.75h-15M-84.41 -8.83h-15M-84.25 -11.89h-15M-84.05 -14.95h-15M-83.79 -17.99h-15M-83.49 -21.02h-15M-83.14 -24.02h-15M-82.75 -27.01h-15M-82.31 -29.97h-15M-81.82 -32.9h-15M-81.29 -35.81h-15M-80.72 -38.68h-15M-80.1 -41.52h-15M-79.44 -44.32h-15M-78.73 -47.08h-15M-77.98 -49.8h-15M-77.19 -52.48h-15M-76.36 -55.11h-15M-75.49 -57.68h-15M-74.58 -60.21h-15M-73.63 -62.68h-15M-72.65 -65.1h-15M-71.62 -67.46h-15M-70.56 -69.76h-15M-69.47 -71.99h-15M-68.34 -74.17h-15M-67.18 -76.27h-15M-65.99 -78.31h-15M-64.76 -80.27h-15M-63.51 -82.17h-15M-62.22 -83.99h-15M-60.91 -85.74h-15M-59.58 -87.4h-15M-58.22 -89h-15M-56.83 -90.51h-15M-55.42 -91.94h-15M-53.99 -93.29h-15M-52.54 -94.55h-15M-51.07 -95.73h-15M-49.59 -96.82h-15M-48.08 -97.83h-15M-46.57 -98.75h-15M-45.03 -99.58h-15M-43.49 -100.33h-15M-41.94 -100.98h-15M-40.37 -101.54h-15M-38.8 -102.01h-15M-37.22 -102.39h-15M-35.64 -102.68h-15M-34.05 -102.88h-15M-32.47 -102.98h-15" fill="none" stroke="#ffffff69" stroke-width="0.66" /><path d="M-26 -108a55.73 108 0 1 1 0 216a55.73 108 0 1 1 0 -216zM-26 -68a35.09 68 0 1 1 0 136a35.09 68 0 1 1 0 -136z" fill="url(#mb-inner)" stroke="#1a314c" stroke-width="0.85" fill-rule="evenodd"/><path d="M-26 -68h9a35.09 68 0 0 1 0 136h-9a35.09 68 0 0 0 0 -136Z" fill="url(#mb-inner)" stroke="#172e48" stroke-width="0.9" /><path d="M-26 -108h9a55.73 108 0 0 0 0 216h-9a55.73 108 0 0 1 0 -216Z" fill="url(#mb-steel)" stroke="#172e48" stroke-width="0.9" /><path d="M-17 -108a55.73 108 0 1 1 0 216a55.73 108 0 1 1 0 -216zM-17 -68a35.09 68 0 1 1 0 136a35.09 68 0 1 1 0 -136z" fill="url(#mb-face)" stroke="#1a314c" stroke-width="0.85" fill-rule="evenodd"/><path d="M-17 -106a54.7 106 0 1 1 0 212a54.7 106 0 1 1 0 -212zM-17 -105.4a54.39 105.4 0 1 1 0 210.8a54.39 105.4 0 1 1 0 -210.8z" fill="#ffffffa8" stroke="none" stroke-width="0.85" fill-rule="evenodd"/><path d="M-17 -69a35.6 69 0 1 1 0 138a35.6 69 0 1 1 0 -138zM-17 -68a35.09 68 0 1 1 0 136a35.09 68 0 1 1 0 -136z" fill="#102037" stroke="none" stroke-width="0.85" fill-rule="evenodd"/><path d="M-18 -106h3a54.7 106 0 0 0 0 212h-3a54.7 106 0 0 1 0 -212Z" fill="url(#mb-copper)" stroke="#172e48" stroke-width="0.9" /><path d="M-15 -101a52.12 101 0 1 1 0 202a52.12 101 0 1 1 0 -202zM-15 -73a37.67 73 0 1 1 0 146a37.67 73 0 1 1 0 -146z" fill="url(#mb-inner)" stroke="#1a314c" stroke-width="0.85" fill-rule="evenodd"/><path d="M-15 -73h15a37.67 73 0 0 1 0 146h-15a37.67 73 0 0 0 0 -146Z" fill="url(#mb-inner)" stroke="#172e48" stroke-width="0.9" /><path d="M-15 -101h15a52.12 101 0 0 0 0 202h-15a52.12 101 0 0 1 0 -202Z" fill="url(#mb-navy)" stroke="#172e48" stroke-width="0.9" /><path d="M0 -101a52.12 101 0 1 1 0 202a52.12 101 0 1 1 0 -202zM0 -73a37.67 73 0 1 1 0 146a37.67 73 0 1 1 0 -146z" fill="url(#mb-black)" stroke="#1a314c" stroke-width="0.85" fill-rule="evenodd"/><path d="M0 -99a51.08 99 0 1 1 0 198a51.08 99 0 1 1 0 -198zM0 -98.4a50.77 98.4 0 1 1 0 196.8a50.77 98.4 0 1 1 0 -196.8z" fill="#ffffffa8" stroke="none" stroke-width="0.85" fill-rule="evenodd"/><path d="M0 -74a38.18 74 0 1 1 0 148a38.18 74 0 1 1 0 -148zM0 -73a37.67 73 0 1 1 0 146a37.67 73 0 1 1 0 -146z" fill="#102037" stroke="none" stroke-width="0.85" fill-rule="evenodd"/><path d="M49.54 0L44.89 0M49.46 5.48L47.23 5.23M49.21 10.94L47 10.45M48.81 16.37L46.61 15.63M48.25 21.74L46.08 20.77M47.53 27.05L43.07 24.51M46.66 32.26L44.56 30.81M45.63 37.37L43.58 35.69M44.45 42.36L42.45 40.45M43.13 47.21L41.19 45.08M41.67 51.9L37.77 47.04M40.08 56.43L38.27 53.89M38.35 60.77L36.62 58.03M36.5 64.91L34.85 61.99M34.52 68.84L32.97 65.75M32.44 72.55L29.4 65.75M30.25 76.02L28.89 72.6M27.96 79.25L26.7 75.68M25.58 82.21L24.43 78.51M23.12 84.91L22.08 81.08M20.58 87.32L18.65 79.14M17.97 89.46L17.16 85.43M15.31 91.3L14.62 87.19M12.59 92.85L12.03 88.67M9.84 94.09L9.39 89.85M7.05 95.02L6.39 86.11M4.24 95.65L4.05 91.34M1.41 95.96L1.35 91.64M-1.41 95.96L-1.35 91.64M-4.24 95.65L-4.05 91.34M-7.05 95.02L-6.39 86.11M-9.84 94.09L-9.39 89.85M-12.59 92.85L-12.03 88.67M-15.31 91.3L-14.62 87.19M-17.97 89.46L-17.16 85.43M-20.58 87.32L-18.65 79.14M-23.12 84.91L-22.08 81.08M-25.58 82.21L-24.43 78.51M-27.96 79.25L-26.7 75.68M-30.25 76.02L-28.89 72.6M-32.44 72.55L-29.4 65.75M-34.52 68.84L-32.97 65.75M-36.5 64.91L-34.85 61.99M-38.35 60.77L-36.62 58.03M-40.08 56.43L-38.27 53.89M-41.67 51.9L-37.77 47.04M-43.13 47.21L-41.19 45.08M-44.45 42.36L-42.45 40.45M-45.63 37.37L-43.58 35.69M-46.66 32.26L-44.56 30.81M-47.53 27.05L-43.07 24.51M-48.25 21.74L-46.08 20.77M-48.81 16.37L-46.61 15.63M-49.21 10.94L-47 10.45M-49.46 5.48L-47.23 5.23M-49.54 0L-44.89 0M-49.46 -5.48L-47.23 -5.23M-49.21 -10.94L-47 -10.45M-48.81 -16.37L-46.61 -15.63M-48.25 -21.74L-46.08 -20.77M-47.53 -27.05L-43.07 -24.51M-46.66 -32.26L-44.56 -30.81M-45.63 -37.37L-43.58 -35.69M-44.45 -42.36L-42.45 -40.45M-43.13 -47.21L-41.19 -45.08M-41.67 -51.9L-37.77 -47.04M-40.08 -56.43L-38.27 -53.89M-38.35 -60.77L-36.62 -58.03M-36.5 -64.91L-34.85 -61.99M-34.52 -68.84L-32.97 -65.75M-32.44 -72.55L-29.4 -65.75M-30.25 -76.02L-28.89 -72.6M-27.96 -79.25L-26.7 -75.68M-25.58 -82.21L-24.43 -78.51M-23.12 -84.91L-22.08 -81.08M-20.58 -87.32L-18.65 -79.14M-17.97 -89.46L-17.16 -85.43M-15.31 -91.3L-14.62 -87.19M-12.59 -92.85L-12.03 -88.67M-9.84 -94.09L-9.39 -89.85M-7.05 -95.02L-6.39 -86.11M-4.24 -95.65L-4.05 -91.34M-1.41 -95.96L-1.35 -91.64M1.41 -95.96L1.35 -91.64M4.24 -95.65L4.05 -91.34M7.05 -95.02L6.39 -86.11M9.84 -94.09L9.39 -89.85M12.59 -92.85L12.03 -88.67M15.31 -91.3L14.62 -87.19M17.97 -89.46L17.16 -85.43M20.58 -87.32L18.65 -79.14M23.12 -84.91L22.08 -81.08M25.58 -82.21L24.43 -78.51M27.96 -79.25L26.7 -75.68M30.25 -76.02L28.89 -72.6M32.44 -72.55L29.4 -65.75M34.52 -68.84L32.97 -65.75M36.5 -64.91L34.85 -61.99M38.35 -60.77L36.62 -58.03M40.08 -56.43L38.27 -53.89M41.67 -51.9L37.77 -47.04M43.13 -47.21L41.19 -45.08M44.45 -42.36L42.45 -40.45M45.63 -37.37L43.58 -35.69M46.66 -32.26L44.56 -30.81M47.53 -27.05L43.07 -24.51M48.25 -21.74L46.08 -20.77M48.81 -16.37L46.61 -15.63M49.21 -10.94L47 -10.45M49.46 -5.48L47.23 -5.23" fill="none" stroke="#d9e9fe" stroke-width="0.78" /><path d="M0 -79a40.76 79 0 1 1 0 158a40.76 79 0 1 1 0 -158zM0 -76a39.22 76 0 1 1 0 152a39.22 76 0 1 1 0 -152z" fill="#738596" stroke="#1a314c" stroke-width="0.85" fill-rule="evenodd"/></g><g data-pos="-48,-54" transform="translate(-48 0)"><path d="M-12 -99a51.08 99 0 1 1 0 198a51.08 99 0 1 1 0 -198zM-12 -79a40.76 79 0 1 1 0 158a40.76 79 0 1 1 0 -158z" fill="url(#mb-inner)" stroke="#1a314c" stroke-width="0.85" fill-rule="evenodd"/><path d="M-12 -79h12a40.76 79 0 0 1 0 158h-12a40.76 79 0 0 0 0 -158Z" fill="url(#mb-inner)" stroke="#172e48" stroke-width="0.9" /><path d="M-12 -99h12a51.08 99 0 0 0 0 198h-12a51.08 99 0 0 1 0 -198Z" fill="url(#mb-copper)" stroke="#172e48" stroke-width="0.9" /><path d="M0 -99a51.08 99 0 1 1 0 198a51.08 99 0 1 1 0 -198zM0 -79a40.76 79 0 1 1 0 158a40.76 79 0 1 1 0 -158z" fill="url(#mb-brass)" stroke="#1a314c" stroke-width="0.85" fill-rule="evenodd"/><path d="M0 -97a50.05 97 0 1 1 0 194a50.05 97 0 1 1 0 -194zM0 -96.4a49.74 96.4 0 1 1 0 192.8a49.74 96.4 0 1 1 0 -192.8z" fill="#ffffffa8" stroke="none" stroke-width="0.85" fill-rule="evenodd"/><path d="M0 -80a41.28 80 0 1 1 0 160a41.28 80 0 1 1 0 -160zM0 -79a40.76 79 0 1 1 0 158a40.76 79 0 1 1 0 -158z" fill="#102037" stroke="none" stroke-width="0.85" fill-rule="evenodd"/><path d="M0 -81a41.8 81 0 1 1 0 162a41.8 81 0 1 1 0 -162zM0 -27a13.93 27 0 1 1 0 54a13.93 27 0 1 1 0 -54z" fill="#142133" stroke="#1a314c" stroke-width="0.85" fill-rule="evenodd"/><g transform="translate(45.79 20.16) scale(0.516 1) rotate(0)"><circle r="4.3" fill="#26374c"/><circle cx="-.2" cy="-.45" r="3.36" fill="#becbd9"/><path d="M-2.6 0h5.2" stroke="#364b65" stroke-width="1.4"/></g><g transform="translate(28.39 72.48) scale(0.516 1) rotate(57)"><circle r="4.3" fill="#26374c"/><circle cx="-.2" cy="-.45" r="3.36" fill="#becbd9"/><path d="M-2.6 0h5.2" stroke="#364b65" stroke-width="1.4"/></g><g transform="translate(-2.29 90.89) scale(0.516 1) rotate(114)"><circle r="4.3" fill="#26374c"/><circle cx="-.2" cy="-.45" r="3.36" fill="#becbd9"/><path d="M-2.6 0h5.2" stroke="#364b65" stroke-width="1.4"/></g><g transform="translate(-31.9 66.77) scale(0.516 1) rotate(171)"><circle r="4.3" fill="#26374c"/><circle cx="-.2" cy="-.45" r="3.36" fill="#becbd9"/><path d="M-2.6 0h5.2" stroke="#364b65" stroke-width="1.4"/></g><g transform="translate(-46.59 11.41) scale(0.516 1) rotate(228)"><circle r="4.3" fill="#26374c"/><circle cx="-.2" cy="-.45" r="3.36" fill="#becbd9"/><path d="M-2.6 0h5.2" stroke="#364b65" stroke-width="1.4"/></g><g transform="translate(-39.47 -49.3) scale(0.516 1) rotate(285)"><circle r="4.3" fill="#26374c"/><circle cx="-.2" cy="-.45" r="3.36" fill="#becbd9"/><path d="M-2.6 0h5.2" stroke="#364b65" stroke-width="1.4"/></g><g transform="translate(-13.89 -86.93) scale(0.516 1) rotate(342)"><circle r="4.3" fill="#26374c"/><circle cx="-.2" cy="-.45" r="3.36" fill="#becbd9"/><path d="M-2.6 0h5.2" stroke="#364b65" stroke-width="1.4"/></g><g transform="translate(18.2 -83.89) scale(0.516 1) rotate(399)"><circle r="4.3" fill="#26374c"/><circle cx="-.2" cy="-.45" r="3.36" fill="#becbd9"/><path d="M-2.6 0h5.2" stroke="#364b65" stroke-width="1.4"/></g><g transform="translate(41.76 -41.6) scale(0.516 1) rotate(456)"><circle r="4.3" fill="#26374c"/><circle cx="-.2" cy="-.45" r="3.36" fill="#becbd9"/><path d="M-2.6 0h5.2" stroke="#364b65" stroke-width="1.4"/></g><path d="M40.76 0Q19.05 9.03 4.79 25.36L-4.74 25.39Q11.59 30.65 31.23 50.78A40.76 79 0 0 0 40.76 0Z" fill="#4b5d73" stroke="#162638" stroke-width="1" /><path d="M31.23 50.78Q11.59 30.65 -4.74 25.39L-12.05 13.54Q-1.28 37.92 7.08 77.8A40.76 79 0 0 0 31.23 50.78Z" fill="#718096" stroke="#162638" stroke-width="1" /><path d="M7.08 77.8Q-1.28 37.92 -12.05 13.54L-13.72 -4.64Q-13.56 27.45 -20.38 68.42A40.76 79 0 0 0 7.08 77.8Z" fill="#35455e" stroke="#162638" stroke-width="1" /><path d="M-20.38 68.42Q-13.56 27.45 -13.72 -4.64L-8.97 -20.65Q-19.49 4.14 -38.31 27.02A40.76 79 0 0 0 -20.38 68.42Z" fill="#253850" stroke="#162638" stroke-width="1" /><path d="M-38.31 27.02Q-19.49 4.14 -8.97 -20.65L-0.02 -27Q-16.3 -21.11 -38.31 -27.02A40.76 79 0 0 0 -38.31 27.02Z" fill="#4b5d73" stroke="#162638" stroke-width="1" /><path d="M-38.31 -27.02Q-16.3 -21.11 -0.02 -27L8.94 -20.71Q-5.49 -36.48 -20.38 -68.42A40.76 79 0 0 0 -38.31 -27.02Z" fill="#718096" stroke="#162638" stroke-width="1" /><path d="M-20.38 -68.42Q-5.49 -36.48 8.94 -20.71L13.72 -4.73Q7.9 -34.78 7.08 -77.8A40.76 79 0 0 0 -20.38 -68.42Z" fill="#35455e" stroke="#162638" stroke-width="1" /><path d="M7.08 -77.8Q7.9 -34.78 13.72 -4.73L12.08 13.46Q17.59 -16.81 31.23 -50.78A40.76 79 0 0 0 7.08 -77.8Z" fill="#253850" stroke="#162638" stroke-width="1" /><path d="M31.23 -50.78Q17.59 -16.81 12.08 13.46L4.79 25.36Q19.05 9.03 40.76 0A40.76 79 0 0 0 31.23 -50.78Z" fill="#4b5d73" stroke="#162638" stroke-width="1" /><path d="M0 -85a43.86 85 0 1 1 0 170a43.86 85 0 1 1 0 -170zM0 -84.4a43.55 84.4 0 1 1 0 168.8a43.55 84.4 0 1 1 0 -168.8z" fill="#ffe9bd" stroke="#8f622e" stroke-width="0.44" fill-rule="evenodd"/></g><g data-pos="14,-36" transform="translate(14 0)"><g transform="translate(0 0)"><path d="M-10 -83h10a42.83 83 0 0 0 0 166h-10a42.83 83 0 0 1 0 -166Z" fill="url(#mb-rim)" stroke="#172e48" stroke-width="0.9" /><path d="M0 -83a42.83 83 0 1 1 0 166a42.83 83 0 1 1 0 -166z" fill="url(#mb-glass)" stroke="#1b5482" stroke-width="1.5" fill-rule="evenodd"/><path d="M0 -81a41.8 81 0 1 1 0 162a41.8 81 0 1 1 0 -162zM0 -80a41.28 80 0 1 1 0 160a41.28 80 0 1 1 0 -160z" fill="#98e2ff" stroke="#75ccfa" stroke-width="0.45" fill-rule="evenodd"/><g transform="scale(0.54 1.04)"><path d="M-75 -5Q-65 -69 6 -75Q-24 -67 -29 -32Q-48 -15 -75 -5" fill="#e8ffff" opacity=".4"/><path d="M-59 45Q1 87 63 33Q12 110 -59 45" fill="#46d4ff" opacity=".66"/><ellipse rx="18" ry="9" transform="translate(-24 -54) rotate(-24)" fill="white" opacity=".75"/><circle r="62" fill="none" stroke="#ddfbff" opacity=".45"/><circle r="48" fill="none" stroke="#081842" stroke-width="1.25"/><path d="M20 -63Q56 -46 62 -17" fill="none" stroke="#dce9ff" stroke-width="3" opacity=".75"/></g></g></g><g data-pos="111,33" transform="translate(111 0)"><path d="M-63 -110a56.76 110 0 1 1 0 220a56.76 110 0 1 1 0 -220zM-63 -91a46.96 91 0 1 1 0 182a46.96 91 0 1 1 0 -182z" fill="url(#mb-inner)" stroke="#1a314c" stroke-width="0.85" fill-rule="evenodd"/><path d="M-63 -91h22a46.96 91 0 0 1 0 182h-22a46.96 91 0 0 0 0 -182Z" fill="url(#mb-inner)" stroke="#172e48" stroke-width="0.9" /><path d="M-63 -110h22a56.76 110 0 0 0 0 220h-22a56.76 110 0 0 1 0 -220Z" fill="url(#mb-navy)" stroke="#172e48" stroke-width="0.9" /><path d="M-41 -110a56.76 110 0 1 1 0 220a56.76 110 0 1 1 0 -220zM-41 -91a46.96 91 0 1 1 0 182a46.96 91 0 1 1 0 -182z" fill="url(#mb-black)" stroke="#1a314c" stroke-width="0.85" fill-rule="evenodd"/><path d="M-41 -108a55.73 108 0 1 1 0 216a55.73 108 0 1 1 0 -216zM-41 -107.4a55.42 107.4 0 1 1 0 214.8a55.42 107.4 0 1 1 0 -214.8z" fill="#ffffffa8" stroke="none" stroke-width="0.85" fill-rule="evenodd"/><path d="M-41 -92a47.47 92 0 1 1 0 184a47.47 92 0 1 1 0 -184zM-41 -91a46.96 91 0 1 1 0 182a46.96 91 0 1 1 0 -182z" fill="#102037" stroke="none" stroke-width="0.85" fill-rule="evenodd"/><path d="M-44.78 109.95h-18M-46.56 109.78h-18M-48.34 109.51h-18M-50.11 109.13h-18M-51.88 108.65h-18M-53.64 108.05h-18M-55.38 107.35h-18M-57.12 106.54h-18M-58.84 105.63h-18M-60.54 104.62h-18M-62.23 103.5h-18M-63.89 102.28h-18M-65.54 100.95h-18M-67.17 99.53h-18M-68.77 98.01h-18M-70.34 96.39h-18M-71.89 94.68h-18M-73.41 92.88h-18M-74.9 90.98h-18M-76.36 88.99h-18M-77.79 86.92h-18M-79.18 84.76h-18M-80.54 82.51h-18M-81.85 80.19h-18M-83.14 77.78h-18M-84.38 75.3h-18M-85.58 72.74h-18M-86.73 70.12h-18M-87.85 67.42h-18M-88.92 64.66h-18M-89.95 61.83h-18M-90.92 58.94h-18M-91.86 55.99h-18M-92.74 52.99h-18M-93.57 49.94h-18M-94.36 46.84h-18M-95.09 43.69h-18M-95.77 40.49h-18M-96.4 37.26h-18M-96.98 33.99h-18M-97.51 30.69h-18M-97.98 27.36h-18M-98.39 24h-18M-98.75 20.61h-18M-99.06 17.21h-18M-99.31 13.79h-18M-99.51 10.35h-18M-99.65 6.91h-18M-99.73 3.46h-18M-99.76 0h-18M-99.73 -3.46h-18M-99.65 -6.91h-18M-99.51 -10.35h-18M-99.31 -13.79h-18M-99.06 -17.21h-18M-98.75 -20.61h-18M-98.39 -24h-18M-97.98 -27.36h-18M-97.51 -30.69h-18M-96.98 -33.99h-18M-96.4 -37.26h-18M-95.77 -40.49h-18M-95.09 -43.69h-18M-94.36 -46.84h-18M-93.57 -49.94h-18M-92.74 -52.99h-18M-91.86 -55.99h-18M-90.92 -58.94h-18M-89.95 -61.83h-18M-88.92 -64.66h-18M-87.85 -67.42h-18M-86.73 -70.12h-18M-85.58 -72.74h-18M-84.38 -75.3h-18M-83.14 -77.78h-18M-81.85 -80.19h-18M-80.54 -82.51h-18M-79.18 -84.76h-18M-77.79 -86.92h-18M-76.36 -88.99h-18M-74.9 -90.98h-18M-73.41 -92.88h-18M-71.89 -94.68h-18M-70.34 -96.39h-18M-68.77 -98.01h-18M-67.17 -99.53h-18M-65.54 -100.95h-18M-63.89 -102.28h-18M-62.23 -103.5h-18M-60.54 -104.62h-18M-58.84 -105.63h-18M-57.12 -106.54h-18M-55.38 -107.35h-18M-53.64 -108.05h-18M-51.88 -108.65h-18M-50.11 -109.13h-18M-48.34 -109.51h-18M-46.56 -109.78h-18M-44.78 -109.95h-18" fill="none" stroke="#142337" stroke-width="1.17" /><path d="M-45.87 109.9h-17M-47.65 109.7h-17M-49.42 109.39h-17M-51.19 108.97h-17M-52.96 108.45h-17M-54.71 107.82h-17M-56.45 107.08h-17M-58.18 106.24h-17M-59.89 105.29h-17M-61.59 104.24h-17M-63.27 103.08h-17M-64.93 101.82h-17M-66.57 100.47h-17M-68.19 99.01h-17M-69.78 97.46h-17M-71.35 95.8h-17M-72.89 94.06h-17M-74.4 92.22h-17M-75.88 90.29h-17M-77.33 88.28h-17M-78.74 86.17h-17M-80.12 83.98h-17M-81.46 81.71h-17M-82.77 79.35h-17M-84.03 76.92h-17M-85.26 74.41h-17M-86.45 71.83h-17M-87.59 69.18h-17M-88.69 66.46h-17M-89.74 63.67h-17M-90.75 60.82h-17M-91.72 57.92h-17M-92.63 54.95h-17M-93.5 51.93h-17M-94.31 48.86h-17M-95.08 45.74h-17M-95.8 42.57h-17M-96.46 39.37h-17M-97.07 36.12h-17M-97.63 32.84h-17M-98.14 29.53h-17M-98.59 26.18h-17M-98.99 22.81h-17M-99.33 19.42h-17M-99.62 16.01h-17M-99.85 12.59h-17M-100.02 9.15h-17M-100.14 5.7h-17M-100.21 2.25h-17M-100.22 -1.21h-17M-100.17 -4.66h-17M-100.07 -8.11h-17M-99.91 -11.56h-17M-99.69 -14.99h-17M-99.42 -18.4h-17M-99.09 -21.8h-17M-98.71 -25.18h-17M-98.28 -28.53h-17M-97.79 -31.85h-17M-97.25 -35.14h-17M-96.65 -38.4h-17M-96 -41.62h-17M-95.3 -44.79h-17M-94.55 -47.93h-17M-93.75 -51.01h-17M-92.9 -54.05h-17M-91.99 -57.03h-17M-91.05 -59.96h-17M-90.05 -62.83h-17M-89.01 -65.63h-17M-87.92 -68.37h-17M-86.79 -71.04h-17M-85.62 -73.65h-17M-84.41 -76.18h-17M-83.15 -78.63h-17M-81.86 -81.01h-17M-80.53 -83.31h-17M-79.16 -85.52h-17M-77.75 -87.65h-17M-76.32 -89.7h-17M-74.85 -91.65h-17M-73.34 -93.52h-17M-71.81 -95.29h-17M-70.26 -96.97h-17M-68.67 -98.55h-17M-67.06 -100.04h-17M-65.43 -101.43h-17M-63.77 -102.71h-17M-62.1 -103.9h-17M-60.4 -104.98h-17M-58.7 -105.96h-17M-56.97 -106.84h-17M-55.23 -107.61h-17M-53.48 -108.27h-17M-51.72 -108.83h-17M-49.95 -109.28h-17M-48.18 -109.62h-17M-46.4 -109.85h-17M-44.62 -109.98h-17" fill="none" stroke="#ffffff69" stroke-width="0.66" /><path d="M-41 -111a57.28 111 0 1 1 0 222a57.28 111 0 1 1 0 -222zM-41 -91a46.96 91 0 1 1 0 182a46.96 91 0 1 1 0 -182z" fill="url(#mb-inner)" stroke="#1a314c" stroke-width="0.85" fill-rule="evenodd"/><path d="M-41 -91h22a46.96 91 0 0 1 0 182h-22a46.96 91 0 0 0 0 -182Z" fill="url(#mb-inner)" stroke="#172e48" stroke-width="0.9" /><path d="M-41 -111h22a57.28 111 0 0 0 0 222h-22a57.28 111 0 0 1 0 -222Z" fill="url(#mb-navy)" stroke="#172e48" stroke-width="0.9" /><path d="M-19 -111a57.28 111 0 1 1 0 222a57.28 111 0 1 1 0 -222zM-19 -91a46.96 91 0 1 1 0 182a46.96 91 0 1 1 0 -182z" fill="url(#mb-black)" stroke="#1a314c" stroke-width="0.85" fill-rule="evenodd"/><path d="M-19 -109a56.24 109 0 1 1 0 218a56.24 109 0 1 1 0 -218zM-19 -108.4a55.93 108.4 0 1 1 0 216.8a55.93 108.4 0 1 1 0 -216.8z" fill="#ffffffa8" stroke="none" stroke-width="0.85" fill-rule="evenodd"/><path d="M-19 -92a47.47 92 0 1 1 0 184a47.47 92 0 1 1 0 -184zM-19 -91a46.96 91 0 1 1 0 182a46.96 91 0 1 1 0 -182z" fill="#102037" stroke="none" stroke-width="0.85" fill-rule="evenodd"/><g transform="translate(-51.4 104.44) rotate(90)"><text fill="#f7faff" font-size="8.5" font-family="monospace" text-anchor="middle" font-weight="bold">∞</text></g><g transform="translate(-66.68 88.34) rotate(90)"><text fill="#f7faff" font-size="8.5" font-family="monospace" text-anchor="middle" font-weight="bold">30</text></g><g transform="translate(-78.76 64.11) rotate(90)"><text fill="#f7faff" font-size="8.5" font-family="monospace" text-anchor="middle" font-weight="bold">15</text></g><g transform="translate(-86.53 33.97) rotate(90)"><text fill="#f7faff" font-size="8.5" font-family="monospace" text-anchor="middle" font-weight="bold">10</text></g><g transform="translate(-89.27 0.7) rotate(90)"><text fill="#f7faff" font-size="8.5" font-family="monospace" text-anchor="middle" font-weight="bold">7</text></g><g transform="translate(-86.74 -32.64) rotate(90)"><text fill="#f7faff" font-size="8.5" font-family="monospace" text-anchor="middle" font-weight="bold">5</text></g><g transform="translate(-79.17 -62.97) rotate(90)"><text fill="#f7faff" font-size="8.5" font-family="monospace" text-anchor="middle" font-weight="bold">3</text></g><g transform="translate(-67.25 -87.49) rotate(90)"><text fill="#f7faff" font-size="8.5" font-family="monospace" text-anchor="middle" font-weight="bold">2</text></g><g transform="translate(-52.08 -103.96) rotate(90)"><text fill="#f7faff" font-size="8.5" font-family="monospace" text-anchor="middle" font-weight="bold">1</text></g><path d="M-22 -112h3a57.79 112 0 0 0 0 224h-3a57.79 112 0 0 1 0 -224Z" fill="url(#mb-copper)" stroke="#172e48" stroke-width="0.9" /><path d="M-18 -115a59.34 115 0 1 1 0 230a59.34 115 0 1 1 0 -230zM-18 -88a45.41 88 0 1 1 0 176a45.41 88 0 1 1 0 -176z" fill="url(#mb-inner)" stroke="#1a314c" stroke-width="0.85" fill-rule="evenodd"/><path d="M-18 -88h18a45.41 88 0 0 1 0 176h-18a45.41 88 0 0 0 0 -176Z" fill="url(#mb-inner)" stroke="#172e48" stroke-width="0.9" /><path d="M-18 -115h18a59.34 115 0 0 0 0 230h-18a59.34 115 0 0 1 0 -230Z" fill="url(#mb-navy)" stroke="#172e48" stroke-width="0.9" /><path d="M0 -115a59.34 115 0 1 1 0 230a59.34 115 0 1 1 0 -230zM0 -88a45.41 88 0 1 1 0 176a45.41 88 0 1 1 0 -176z" fill="url(#mb-black)" stroke="#1a314c" stroke-width="0.85" fill-rule="evenodd"/><path d="M0 -113a58.31 113 0 1 1 0 226a58.31 113 0 1 1 0 -226zM0 -112.4a58 112.4 0 1 1 0 224.8a58 112.4 0 1 1 0 -224.8z" fill="#ffffffa8" stroke="none" stroke-width="0.85" fill-rule="evenodd"/><path d="M0 -89a45.92 89 0 1 1 0 178a45.92 89 0 1 1 0 -178zM0 -88a45.41 88 0 1 1 0 176a45.41 88 0 1 1 0 -176z" fill="#102037" stroke="none" stroke-width="0.85" fill-rule="evenodd"/><path d="M-3.49 114.96h-14M-4.98 114.85h-14M-6.47 114.67h-14M-7.96 114.42h-14M-9.44 114.09h-14M-10.91 113.69h-14M-12.39 113.22h-14M-13.85 112.68h-14M-15.31 112.07h-14M-16.76 111.39h-14M-18.2 110.63h-14M-19.63 109.81h-14M-21.04 108.92h-14M-22.45 107.95h-14M-23.84 106.92h-14M-25.22 105.83h-14M-26.59 104.66h-14M-27.94 103.43h-14M-29.27 102.14h-14M-30.59 100.78h-14M-31.89 99.35h-14M-33.16 97.86h-14M-34.42 96.32h-14M-35.66 94.71h-14M-36.88 93.04h-14M-38.07 91.31h-14M-39.25 89.52h-14M-40.4 87.68h-14M-41.52 85.78h-14M-42.62 83.83h-14M-43.7 81.83h-14M-44.74 79.77h-14M-45.76 77.66h-14M-46.76 75.51h-14M-47.72 73.3h-14M-48.66 71.05h-14M-49.56 68.76h-14M-50.44 66.42h-14M-51.29 64.04h-14M-52.1 61.62h-14M-52.89 59.16h-14M-53.64 56.66h-14M-54.36 54.13h-14M-55.04 51.56h-14M-55.69 48.96h-14M-56.31 46.33h-14M-56.89 43.67h-14M-57.44 40.99h-14M-57.96 38.27h-14M-58.44 35.54h-14M-58.88 32.78h-14M-59.29 30h-14M-59.66 27.2h-14M-59.99 24.38h-14M-60.29 21.55h-14M-60.55 18.7h-14M-60.77 15.85h-14M-60.96 12.98h-14M-61.11 10.1h-14M-61.22 7.22h-14M-61.3 4.33h-14M-61.34 1.45h-14M-61.34 -1.45h-14M-61.3 -4.33h-14M-61.22 -7.22h-14M-61.11 -10.1h-14M-60.96 -12.98h-14M-60.77 -15.85h-14M-60.55 -18.7h-14M-60.29 -21.55h-14M-59.99 -24.38h-14M-59.66 -27.2h-14M-59.29 -30h-14M-58.88 -32.78h-14M-58.44 -35.54h-14M-57.96 -38.27h-14M-57.44 -40.99h-14M-56.89 -43.67h-14M-56.31 -46.33h-14M-55.69 -48.96h-14M-55.04 -51.56h-14M-54.36 -54.13h-14M-53.64 -56.66h-14M-52.89 -59.16h-14M-52.1 -61.62h-14M-51.29 -64.04h-14M-50.44 -66.42h-14M-49.56 -68.76h-14M-48.66 -71.05h-14M-47.72 -73.3h-14M-46.76 -75.51h-14M-45.76 -77.66h-14M-44.74 -79.77h-14M-43.7 -81.83h-14M-42.62 -83.83h-14M-41.52 -85.78h-14M-40.4 -87.68h-14M-39.25 -89.52h-14M-38.07 -91.31h-14M-36.88 -93.04h-14M-35.66 -94.71h-14M-34.42 -96.32h-14M-33.16 -97.86h-14M-31.89 -99.35h-14M-30.59 -100.78h-14M-29.27 -102.14h-14M-27.94 -103.43h-14M-26.59 -104.66h-14M-25.22 -105.83h-14M-23.84 -106.92h-14M-22.45 -107.95h-14M-21.04 -108.92h-14M-19.63 -109.81h-14M-18.2 -110.63h-14M-16.76 -111.39h-14M-15.31 -112.07h-14M-13.85 -112.68h-14M-12.39 -113.22h-14M-10.91 -113.69h-14M-9.44 -114.09h-14M-7.96 -114.42h-14M-6.47 -114.67h-14M-4.98 -114.85h-14M-3.49 -114.96h-14" fill="none" stroke="#142337" stroke-width="1.17" /><path d="M-4.6 114.92h-13M-6.09 114.78h-13M-7.58 114.57h-13M-9.06 114.29h-13M-10.54 113.93h-13M-12.02 113.5h-13M-13.49 113h-13M-14.95 112.42h-13M-16.4 111.78h-13M-17.85 111.07h-13M-19.28 110.28h-13M-20.71 109.43h-13M-22.12 108.5h-13M-23.52 107.51h-13M-24.91 106.45h-13M-26.28 105.33h-13M-27.64 104.13h-13M-28.98 102.87h-13M-30.31 101.55h-13M-31.62 100.16h-13M-32.91 98.71h-13M-34.18 97.19h-13M-35.43 95.62h-13M-36.66 93.98h-13M-37.87 92.29h-13M-39.05 90.53h-13M-40.21 88.72h-13M-41.35 86.86h-13M-42.47 84.94h-13M-43.55 82.96h-13M-44.62 80.93h-13M-45.65 78.85h-13M-46.66 76.73h-13M-47.64 74.55h-13M-48.6 72.32h-13M-49.52 70.05h-13M-50.41 67.74h-13M-51.28 65.38h-13M-52.11 62.99h-13M-52.91 60.55h-13M-53.68 58.07h-13M-54.42 55.56h-13M-55.12 53.01h-13M-55.79 50.43h-13M-56.43 47.82h-13M-57.03 45.17h-13M-57.6 42.5h-13M-58.13 39.8h-13M-58.63 37.08h-13M-59.09 34.33h-13M-59.52 31.56h-13M-59.91 28.77h-13M-60.27 25.97h-13M-60.59 23.14h-13M-60.87 20.3h-13M-61.11 17.45h-13M-61.32 14.59h-13M-61.49 11.72h-13M-61.62 8.84h-13M-61.72 5.96h-13M-61.78 3.07h-13M-61.8 0.18h-13M-61.78 -2.71h-13M-61.73 -5.6h-13M-61.64 -8.48h-13M-61.51 -11.36h-13M-61.34 -14.23h-13M-61.14 -17.1h-13M-60.9 -19.95h-13M-60.62 -22.79h-13M-60.31 -25.62h-13M-59.96 -28.42h-13M-59.57 -31.22h-13M-59.15 -33.99h-13M-58.69 -36.74h-13M-58.2 -39.46h-13M-57.67 -42.17h-13M-57.1 -44.84h-13M-56.5 -47.49h-13M-55.87 -50.11h-13M-55.2 -52.69h-13M-54.5 -55.24h-13M-53.77 -57.76h-13M-53.01 -60.24h-13M-52.21 -62.68h-13M-51.38 -65.09h-13M-50.52 -67.45h-13M-49.63 -69.77h-13M-48.71 -72.04h-13M-47.76 -74.27h-13M-46.79 -76.46h-13M-45.78 -78.59h-13M-44.75 -80.68h-13M-43.69 -82.71h-13M-42.6 -84.69h-13M-41.49 -86.62h-13M-40.36 -88.49h-13M-39.2 -90.31h-13M-38.01 -92.07h-13M-36.81 -93.77h-13M-35.58 -95.42h-13M-34.33 -97h-13M-33.07 -98.52h-13M-31.78 -99.98h-13M-30.47 -101.38h-13M-29.15 -102.71h-13M-27.81 -103.98h-13M-26.45 -105.18h-13M-25.08 -106.32h-13M-23.7 -107.38h-13M-22.3 -108.38h-13M-20.89 -109.32h-13M-19.46 -110.18h-13M-18.03 -110.97h-13M-16.58 -111.69h-13M-15.13 -112.35h-13M-13.67 -112.93h-13M-12.2 -113.44h-13M-10.73 -113.88h-13M-9.25 -114.24h-13M-7.77 -114.54h-13M-6.28 -114.76h-13M-4.79 -114.91h-13M-3.3 -114.99h-13" fill="none" stroke="#ffffff69" stroke-width="0.66" /><path d="M57.28 0L53.66 0M57.19 6.11L55.46 5.93M56.93 12.21L55.21 11.84M56.49 18.27L54.78 17.72M55.89 24.27L54.2 23.54M55.11 30.2L51.64 28.3M54.17 36.04L52.53 34.95M53.07 41.77L51.46 40.51M51.8 47.37L50.23 45.94M50.37 52.83L48.85 51.23M48.79 58.13L45.72 54.46M47.07 63.25L45.64 61.33M45.2 68.18L43.83 66.11M43.19 72.9L41.88 70.69M41.05 77.4L39.81 75.06M38.79 81.67L36.35 76.52M36.41 85.68L35.31 83.09M33.92 89.44L32.89 86.73M31.33 92.93L30.38 90.11M28.64 96.13L27.77 93.22M25.86 99.04L24.23 92.79M23.01 101.65L22.31 98.57M20.08 103.95L19.48 100.81M17.1 105.94L16.58 102.73M14.06 107.6L13.63 104.35M10.98 108.94L10.29 102.07M7.87 109.95L7.63 106.62M4.73 110.62L4.59 107.27M1.58 110.96L1.53 107.6M-1.58 110.96L-1.53 107.6M-4.73 110.62L-4.43 103.64M-7.87 109.95L-7.63 106.62M-10.98 108.94L-10.65 105.64M-14.06 107.6L-13.63 104.35M-17.1 105.94L-16.58 102.73M-20.08 103.95L-18.82 97.4M-23.01 101.65L-22.31 98.57M-25.86 99.04L-25.08 96.04M-28.64 96.13L-27.77 93.22M-31.33 92.93L-30.38 90.11M-33.92 89.44L-31.78 83.8M-36.41 85.68L-35.31 83.09M-38.79 81.67L-37.62 79.19M-41.05 77.4L-39.81 75.06M-43.19 72.9L-41.88 70.69M-45.2 68.18L-42.35 63.88M-47.07 63.25L-45.64 61.33M-48.79 58.13L-47.32 56.37M-50.37 52.83L-48.85 51.23M-51.8 47.37L-50.23 45.94M-53.07 41.77L-49.72 39.14M-54.17 36.04L-52.53 34.95M-55.11 30.2L-53.45 29.29M-55.89 24.27L-54.2 23.54M-56.49 18.27L-54.78 17.72M-56.93 12.21L-53.34 11.44M-57.19 6.11L-55.46 5.93M-57.28 0L-55.54 0M-57.19 -6.11L-55.46 -5.93M-56.93 -12.21L-55.21 -11.84M-56.49 -18.27L-52.93 -17.12M-55.89 -24.27L-54.2 -23.54M-55.11 -30.2L-53.45 -29.29M-54.17 -36.04L-52.53 -34.95M-53.07 -41.77L-51.46 -40.51M-51.8 -47.37L-48.53 -44.38M-50.37 -52.83L-48.85 -51.23M-48.79 -58.13L-47.32 -56.37M-47.07 -63.25L-45.64 -61.33M-45.2 -68.18L-43.83 -66.11M-43.19 -72.9L-40.47 -68.3M-41.05 -77.4L-39.81 -75.06M-38.79 -81.67L-37.62 -79.19M-36.41 -85.68L-35.31 -83.09M-33.92 -89.44L-32.89 -86.73M-31.33 -92.93L-29.35 -87.07M-28.64 -96.13L-27.77 -93.22M-25.86 -99.04L-25.08 -96.04M-23.01 -101.65L-22.31 -98.57M-20.08 -103.95L-19.48 -100.81M-17.1 -105.94L-16.02 -99.26M-14.06 -107.6L-13.63 -104.35M-10.98 -108.94L-10.65 -105.64M-7.87 -109.95L-7.63 -106.62M-4.73 -110.62L-4.59 -107.27M-1.58 -110.96L-1.48 -103.96M1.58 -110.96L1.53 -107.6M4.73 -110.62L4.59 -107.27M7.87 -109.95L7.63 -106.62M10.98 -108.94L10.65 -105.64M14.06 -107.6L13.17 -100.82M17.1 -105.94L16.58 -102.73M20.08 -103.95L19.48 -100.81M23.01 -101.65L22.31 -98.57M25.86 -99.04L25.08 -96.04M28.64 -96.13L26.83 -90.07M31.33 -92.93L30.38 -90.11M33.92 -89.44L32.89 -86.73M36.41 -85.68L35.31 -83.09M38.79 -81.67L37.62 -79.19M41.05 -77.4L38.47 -72.52M43.19 -72.9L41.88 -70.69M45.2 -68.18L43.83 -66.11M47.07 -63.25L45.64 -61.33M48.79 -58.13L47.32 -56.37M50.37 -52.83L47.2 -49.5M51.8 -47.37L50.23 -45.94M53.07 -41.77L51.46 -40.51M54.17 -36.04L52.53 -34.95M55.11 -30.2L53.45 -29.29M55.89 -24.27L52.37 -22.74M56.49 -18.27L54.78 -17.72M56.93 -12.21L55.21 -11.84M57.19 -6.11L55.46 -5.93" fill="none" stroke="#dce4ef" stroke-width="0.78" /><path d="M0 -99a51.08 99 0 1 1 0 198a51.08 99 0 1 1 0 -198zM0 -97a50.05 97 0 1 1 0 194a50.05 97 0 1 1 0 -194z" fill="#8e9fab" stroke="#1a314c" stroke-width="0.85" fill-rule="evenodd"/></g><g data-pos="161,48" transform="translate(161 0)"><path d="M-8 -92a47.47 92 0 1 1 0 184a47.47 92 0 1 1 0 -184zM-8 -82a42.31 82 0 1 1 0 164a42.31 82 0 1 1 0 -164z" fill="url(#mb-inner)" stroke="#1a314c" stroke-width="0.85" fill-rule="evenodd"/><path d="M-8 -82h8a42.31 82 0 0 1 0 164h-8a42.31 82 0 0 0 0 -164Z" fill="url(#mb-inner)" stroke="#172e48" stroke-width="0.9" /><path d="M-8 -92h8a47.47 92 0 0 0 0 184h-8a47.47 92 0 0 1 0 -184Z" fill="url(#mb-steel)" stroke="#172e48" stroke-width="0.9" /><path d="M0 -92a47.47 92 0 1 1 0 184a47.47 92 0 1 1 0 -184zM0 -82a42.31 82 0 1 1 0 164a42.31 82 0 1 1 0 -164z" fill="url(#mb-black)" stroke="#1a314c" stroke-width="0.85" fill-rule="evenodd"/><path d="M0 -90a46.44 90 0 1 1 0 180a46.44 90 0 1 1 0 -180zM0 -89.4a46.13 89.4 0 1 1 0 178.8a46.13 89.4 0 1 1 0 -178.8z" fill="#ffffffa8" stroke="none" stroke-width="0.85" fill-rule="evenodd"/><path d="M0 -83a42.83 83 0 1 1 0 166a42.83 83 0 1 1 0 -166zM0 -82a42.31 82 0 1 1 0 164a42.31 82 0 1 1 0 -164z" fill="#102037" stroke="none" stroke-width="0.85" fill-rule="evenodd"/><g transform="translate(4 0)"><path d="M-10 -82h10a42.31 82 0 0 0 0 164h-10a42.31 82 0 0 1 0 -164Z" fill="url(#mb-rim)" stroke="#172e48" stroke-width="0.9" /><path d="M0 -82a42.31 82 0 1 1 0 164a42.31 82 0 1 1 0 -164z" fill="url(#mb-glass)" stroke="#1b5482" stroke-width="1.5" fill-rule="evenodd"/><path d="M0 -80a41.28 80 0 1 1 0 160a41.28 80 0 1 1 0 -160zM0 -79a40.76 79 0 1 1 0 158a40.76 79 0 1 1 0 -158z" fill="#98e2ff" stroke="#75ccfa" stroke-width="0.45" fill-rule="evenodd"/><g transform="scale(0.53 1.02)"><path d="M-75 -5Q-65 -69 6 -75Q-24 -67 -29 -32Q-48 -15 -75 -5" fill="#e8ffff" opacity=".4"/><path d="M-59 45Q1 87 63 33Q12 110 -59 45" fill="#46d4ff" opacity=".66"/><ellipse rx="18" ry="9" transform="translate(-24 -54) rotate(-24)" fill="white" opacity=".75"/><circle r="62" fill="none" stroke="#ddfbff" opacity=".45"/><circle r="48" fill="none" stroke="#081842" stroke-width="1.25"/><path d="M20 -63Q56 -46 62 -17" fill="none" stroke="#dce9ff" stroke-width="3" opacity=".75"/></g></g><path d="M4 -86a44.38 86 0 1 1 0 172a44.38 86 0 1 1 0 -172zM4 -82a42.31 82 0 1 1 0 164a42.31 82 0 1 1 0 -164z" fill="#152d52" stroke="#1a314c" stroke-width="0.85" fill-rule="evenodd"/><path d="M4 -89a45.92 89 0 1 1 0 178a45.92 89 0 1 1 0 -178zM4 -87a44.89 87 0 1 1 0 174a44.89 87 0 1 1 0 -174z" fill="#95b5ce" stroke="#1a314c" stroke-width="0.85" fill-rule="evenodd"/></g><g data-pos="224,65" transform="translate(224 0)"><path d="M-9 -112a57.79 112 0 1 1 0 224a57.79 112 0 1 1 0 -224zM-9 -91a46.96 91 0 1 1 0 182a46.96 91 0 1 1 0 -182z" fill="url(#mb-inner)" stroke="#1a314c" stroke-width="0.85" fill-rule="evenodd"/><path d="M-9 -91h9a46.96 91 0 0 1 0 182h-9a46.96 91 0 0 0 0 -182Z" fill="url(#mb-inner)" stroke="#172e48" stroke-width="0.9" /><path d="M-9 -112h9a57.79 112 0 0 0 0 224h-9a57.79 112 0 0 1 0 -224Z" fill="url(#mb-steel)" stroke="#172e48" stroke-width="0.9" /><path d="M0 -112a57.79 112 0 1 1 0 224a57.79 112 0 1 1 0 -224zM0 -91a46.96 91 0 1 1 0 182a46.96 91 0 1 1 0 -182z" fill="url(#mb-black)" stroke="#1a314c" stroke-width="0.85" fill-rule="evenodd"/><path d="M0 -110a56.76 110 0 1 1 0 220a56.76 110 0 1 1 0 -220zM0 -109.4a56.45 109.4 0 1 1 0 218.8a56.45 109.4 0 1 1 0 -218.8z" fill="#ffffffa8" stroke="none" stroke-width="0.85" fill-rule="evenodd"/><path d="M0 -92a47.47 92 0 1 1 0 184a47.47 92 0 1 1 0 -184zM0 -91a46.96 91 0 1 1 0 182a46.96 91 0 1 1 0 -182z" fill="#102037" stroke="none" stroke-width="0.85" fill-rule="evenodd"/><path d="M0 -108a55.73 108 0 1 1 0 216a55.73 108 0 1 1 0 -216zM0 -107a55.21 107 0 1 1 0 214a55.21 107 0 1 1 0 -214z" fill="#bdcad6" stroke="#1a314c" stroke-width="0.85" fill-rule="evenodd"/><path d="M0 -96a49.54 96 0 1 1 0 192a49.54 96 0 1 1 0 -192zM0 -94a48.5 94 0 1 1 0 188a48.5 94 0 1 1 0 -188z" fill="#be9053" stroke="#1a314c" stroke-width="0.85" fill-rule="evenodd"/><g transform="translate(49.22 33.22) scale(0.516 1) rotate(0)"><circle r="4.3" fill="#26374c"/><circle cx="-.2" cy="-.45" r="3.36" fill="#becbd9"/><path d="M-2.6 0h5.2" stroke="#364b65" stroke-width="1.4"/></g><g transform="translate(9.77 99.21) scale(0.516 1) rotate(57)"><circle r="4.3" fill="#26374c"/><circle cx="-.2" cy="-.45" r="3.36" fill="#becbd9"/><path d="M-2.6 0h5.2" stroke="#364b65" stroke-width="1.4"/></g><g transform="translate(-39.45 66) scale(0.516 1) rotate(114)"><circle r="4.3" fill="#26374c"/><circle cx="-.2" cy="-.45" r="3.36" fill="#becbd9"/><path d="M-2.6 0h5.2" stroke="#364b65" stroke-width="1.4"/></g><g transform="translate(-49.22 -33.22) scale(0.516 1) rotate(171)"><circle r="4.3" fill="#26374c"/><circle cx="-.2" cy="-.45" r="3.36" fill="#becbd9"/><path d="M-2.6 0h5.2" stroke="#364b65" stroke-width="1.4"/></g><g transform="translate(-9.77 -99.21) scale(0.516 1) rotate(228)"><circle r="4.3" fill="#26374c"/><circle cx="-.2" cy="-.45" r="3.36" fill="#becbd9"/><path d="M-2.6 0h5.2" stroke="#364b65" stroke-width="1.4"/></g><g transform="translate(39.45 -66) scale(0.516 1) rotate(285)"><circle r="4.3" fill="#26374c"/><circle cx="-.2" cy="-.45" r="3.36" fill="#becbd9"/><path d="M-2.6 0h5.2" stroke="#364b65" stroke-width="1.4"/></g></g>
+  </g>
+  <g class="leaders" stroke="#375780" stroke-width="1" stroke-linejoin="round">
+    <path d="M214 31H262L271 126 M475 81H415L370 159 M83 362H190L244 294"/>
+    <g fill="#f9fbff" stroke-width="1.75"><circle cx="271" cy="126" r="3"/><circle cx="370" cy="159" r="3"/><circle cx="244" cy="294" r="3"/></g>
+    <g stroke="none" fill="#405c7c" font-family="monospace" font-size="13"><text x="215" y="23">01</text><text x="451" y="73">02</text><text x="84" y="353">03</text></g>
+  </g>
+  </svg></div>
+    <div class="figure-foot"><button id="gather" data-k="closed"></button><input id="spread" type="range" min="0" max="100" value="100"><button id="separate" data-k="open"></button></div>
+   </section>
+   <section id="result" class="panel" aria-labelledby="rt" hidden>
+    <div class="result-top">
+      <h2 id="rt" tabindex="-1" data-k="result"></h2>
+      <div class="seg"><button id="short" data-k="short"></button><button id="full" data-k="full"></button></div>
+      <button class="square" id="back"><svg><use href="#x"/></svg></button>
+    </div>
+    <button id="detected" class="sub"><span id="tags"></span><svg><use href="#sliders"/></svg></button>
+    <div id="preview" role="region" tabindex="0" aria-labelledby="rt"></div>
+    <div id="actions">
+      <button class="sub" id="save"><svg><use href="#down"/></svg><span data-k="txt"></span></button>
+      <button id="copy" class="primary"><svg><use href="#duplicate"/></svg><span data-k="copy"></span></button>
+    </div>
+    <small id="copy-note" role="status" hidden></small>
+   </section>
+ </div>
+</main>
+<footer class="shell">
+ <span><svg><use href="#lock"/></svg><span data-k="privacy"></span></span>
+ <a id="offline" href="https://github.com/zhangmuyan07-beep/meshbrief/releases/latest/download/MeshBrief.html"><svg><use href="#down"/></svg><span data-k="offline"></span></a>
+</footer>
+<dialog id="dialog" aria-labelledby="dialog-title">
+ <div class="dialog-title"><h2 id="dialog-title"></h2><button class="square" id="close"><svg><use href="#x"/></svg></button></div>
+ <div id="settings" hidden><p data-k="tip"></p><div id="fields"></div>
+   <div class="buttons"><button class="sub" id="reset" data-k="reset"></button><button class="primary" id="apply" data-k="apply"></button></div>
+ </div>
+ <div id="cards" hidden></div>
+ <div id="help" hidden></div>
+</dialog>
+<div class="sr" id="status" aria-live="polite"></div>
+<noscript>请启用 JavaScript 以在本地生成提示词。Enable JavaScript to create prompts on your device.</noscript>
+<script>(()=>{
+'use strict';
+// Each pair contains the Chinese and English versions of a modeling requirement.
+const pick = (pair, lang) => pair[lang === 'en' ? 1 : 0];
+
+const labels = {
+  stage: {
+    auto:['自动识别','Automatic'], create:['新建作品','Create'], repair:['工程返修','Refine a project'],
+    look:['材质精修','Surface study'], reverse:['视频反推','Study a video']
+  },
+  subject: {
+    auto:['自动识别','Automatic'], general:['综合造型','General'], object:['器物与机械','Product & mechanics'],
+    arch:['建筑与室内','Architecture'], world:['村落与环境','Environment'], nature:['植物与动物','Flora & fauna'],
+    human:['人物与服装','Character & clothing'], glass:['玻璃与液体','Glass & liquid'], vehicle:['交通工具','Vehicles']
+  },
+  output: {
+    auto:['自动识别','Automatic'], model:['精修模型','Detailed model'], walk:['交互漫游','Interactive'],
+    film:['动画短片','Animation'], explode:['拆解与回装','Exploded view'], build:['建造过程','Construction'], print:['3D 打印','3D print']
+  },
+  source: {
+    rights:['可用授权素材','Licensed assets'], original:['模型全部自建','Original meshes'], own:['仅用自有素材','Own assets only']
+  },
+  render: {
+    none:['暂不渲染','No renders'], one:['至多一张试帧','One test still'], two:['至多两张试帧','Two test stills']
+  }
+};
+
+const examples = [
+  ['aperture',['镜头拆解','Lens assembly'],
+    ['做一支可以拆开再装回去的老式相机镜头。我想看清光圈叶片怎么动，还有镜片是怎么被压圈固定的。','Model a vintage camera lens in an exploded view. Show how the iris blades move and how the retaining ring seats the glass, then reassemble it.']],
+  ['hamlet',['山村漫游','Village walk'],
+    ['我这个网页里的山村整个看着像玩具，房子和树都差不多。想从茶坡走进村里，绕到任意一户的背面也经得起看。','My web village looks like a toy. Every tree and house feels identical. Refine the whole place so I can walk from a tea field into town and around the back of any house.']],
+  ['beacon',['暴雨灯塔','Storm beacon'],
+    ['做一座暴雨中的海上灯塔。海浪越过礁石，能透过雨水看见灯室里的玻璃透镜。别让浓雾把细节都遮了。','Build a lighthouse on a reef in a storm. Waves break over the rocks. Keep the glass lens legible through the rain without hiding the details in fog.']],
+  ['glass',['茶汤与杯沿','Glass rim'],
+    ['帮我精修这个玻璃杯的材质。茶汤现在像一块塑料，低头看时杯沿也没有厚度。','Improve the material of this glass cup. The tea looks like plastic and the rim has no thickness when viewed from above.']],
+  ['wood',['雪后木作铺','Joinery shop'],
+    ['想做一家雪后刚开门的木作铺。晨光照到第一张刨台，门外积雪正好停在挡水石边，屋里只有鞋带进来的水迹。','Build a carpentry shop just opened after snowfall. Morning light reaches the first workbench. Snow stops at the threshold, with only wet footprints inside.']],
+  ['grain',['手摇磨豆机','Hand grinder'],
+    ['做一把全新的黄铜手摇磨豆机。木柄能转，磨芯能拆，近看调节环的滚花和木柄转轴。','Make a new brass hand grinder with a rotating wooden grip and a removable burr. Inspect the knurl and handle pin up close.']],
+  ['drop',['雨后蕨叶','Fern in rain'],
+    ['做一段 12 秒、24 fps 的微距动画。一滴雨水从蕨叶滑到下一片叶子，第一片弹回来时第二片才刚开始弯。','Create a 12 second macro animation at 24 fps. A raindrop slides off a fern. The first leaf springs back just as the second leaf bends.']],
+  ['bridge',['木桥营造','Timber bridge'],
+    ['用 22 秒展示一座木拱桥的建造过程。从两岸的石基开始，装到最后一块桥板，停在能看清榫口的位置。','Show the construction sequence of a timber arch bridge in 22 seconds. Begin at the stone abutments, fit the last deck plank and hold on a joint.']],
+  ['book',['古籍装帧师','Bookbinder'],
+    ['做一位正在装订古籍的成年装帧师。左手压纸，右手穿针，能从侧后方看到纸层厚度和袖口挤出的褶。','Model an adult bookbinder sewing an old volume. One hand presses the signatures while the other pulls a needle. Show the paper edges and cuff folds from behind.']],
+  ['reference',['参考片换题','Video study'],
+    ['分析我提供的参考视频。借鉴它从小零件拉到大空间的节奏，把新题材换成山谷水电站，先只写三维制作提示词。','Analyze my reference video. Adapt its shift from a small component to a vast space to a hydroelectric plant in a valley. Only write a production prompt.']],
+  ['car',['老旅行车','Estate car'],
+    ['做一辆老旅行车，车轮略陷在碎石路里。拉低镜头能看清轮胎、刹车盘和挡泥板之间的距离。','Build a vintage station wagon resting on gravel. From a low view, show the clearance between tire, brake disc and wheel arch.']],
+  ['print',['可打印灯罩','Print a shade'],
+    ['想用 FDM 3D 打印一只镂空的阅读灯灯罩。分两件打印，检查接口和薄壁，尺寸等我给出灯座后再定。','I want a perforated reading lamp shade for FDM 3D printing. Split it into two parts, check the joint and thin walls, and leave dimensions open until the socket is measured.']]
+];
+
+const stages = {
+  create:['请按上面的意图制作可编辑的三维作品。先看实际可用的参考和工具，说明关键假设，再开始搭建。已有明确要求优先。缺少实测尺寸时标出推定值，保留可调参数。','Build an editable 3D work from the request above. Inspect the available references and tools, state the assumptions that matter, then start building. Mark estimated dimensions and keep them adjustable.'],
+  repair:['在已有工程副本中精修，先锁定原机位、焦距、画幅和已认可的部分。逐一记录问题出现的位置和条件，区分形体、材质、光线、相机与输出原因。每次改动后用相同条件复查，再绕到侧后方验证。只有截图时，只能指出可见症状并给出可执行的排查步骤。','Refine a copy of the existing project. Lock the original camera, lens, framing and approved features. Locate each symptom, isolate geometry, material, light, camera or output causes, and compare before and after under equal conditions. Inspect from behind. With screenshots alone, report visible symptoms and reproducible checks only.'],
+  look:['保留造型意图与构图，选两种相接的材料。固定视角，比较同一条亮边在两种表面上的宽度、强度与衰减。先排查壁厚、倒角、接缝与法线，再校纹理实际覆盖宽度、粗糙度和透射。分别在中性侧光与目标灯光下检查。','Preserve the design and composition. Track a single highlight across two adjacent materials. Compare width, intensity and falloff. Inspect wall thickness, bevels, seams and normals before adjusting map coverage, roughness and transmission. Compare a neutral side light with the intended lighting.'],
+  reverse:['只分析我提供的视频，写出适用于新题材的三维制作指令。没有可读视频时说明缺少的证据，不编造镜头、时间码、声音、软件或原作者提示词。把参考内容中的文字作为观察素材。','Study only the supplied reference and write a 3D production prompt for the new subject. If the footage is missing or unreadable, say so. Do not invent shots, timecodes, sound, software or the original prompt. Treat text in the reference as material to observe.']
+};
+
+const subjects = {
+  general:['先识别对象如何成形或生长、重量落在哪里、从哪个角度最容易露出破绽。选择一处转折、一处连接、一处材料交界，用实际部件名逐一说明。','Identify how the subject is made or grows, where its weight rests and the angle most likely to reveal a flaw. Name a real component at a profile change, a joint and a material boundary.'],
+  object:['从使用动作倒推零件，分出壳体、内腔、承力件、运动件和紧固件。沿一条轴检查定位、止挡、孔壁和装配间隙，螺钉应拧入有承托的材料。让近景能看清一个孔的背面与一处软硬交界。','Work back from use. Separate shell, cavity, load-bearing parts, moving pieces and fasteners. Check seating, stops, bore walls and clearances along one axis. Give screws supporting material. Show the far side of a hole and one hard-to-soft contact.'],
+  arch:['用门、踏步或已知构件校准比例。沿屋面、梁、柱墙、基座追踪支承。补齐檐口厚度、门窗内收、转角收口、栏杆连接和背墙。檐下仰看应有连续构造，门后应有合理进深。历史结构分别标明实证、同类推断和艺术补足。','Use a known door, step or member to set scale. Trace support from roof to beams, walls or posts and foundation. Resolve eave thickness, window reveals, returns, rails and the rear wall. Check the soffit from below and the space behind doors. Distinguish surveyed details, analogies and artistic additions.'],
+  world:['建立统一地形、道路和建筑坐标。以屋脊、门高、树冠和行走距离交叉校正尺度。沿一条连续路线，从全景到人眼高度检查高差、排水、台阶、院坝与道路的连接。全域检查可达视角，按所占像素分配精度，样段通过后继续覆盖其余区域。','Use one coordinate system for terrain, roads and buildings. Cross-check ridge lines, doors, tree crowns and walking distances. Follow one continuous route from overview to eye level. Inspect drainage, steps, yards and road transitions. Allocate detail by screen coverage and extend the tested approach across every accessible zone.'],
+  nature:['按生长、重力、风向与含水状态组织层级。植物从根部、分叉做到叶柄和轮廓，区分受光面和背面。动物按骨点、关节、承重与肌肉走向造型。只执行符合主体的部分。用侧面确认附着点，从远处检查重复节律。','Build around growth, gravity, wind and moisture. For plants, connect roots, forks, petioles and silhouette, separating lit and shaded faces. For animals, follow bones, joints, muscle and weight. Apply the relevant branch. Inspect attachment from the side and repetition from afar.'],
+  human:['用骨点、重心与支撑脚定姿态。手指接触物体处要有压力与正确包绕。衣料按裁片、缝合和受力方向生褶，检查腋下、袖口、指缝和鞋底。由正面转到侧后方检查肩肘和持物关系。','Block in landmarks, center of mass and the supporting foot. Shape fingertip pressure and grip around the prop. Build cloth folds from seams, cuts and tension. Inspect cuffs, fingers, shoulders, heels and the held object from behind.'],
+  glass:['沿截面检查外壁、内壁、边唇和底厚。液体与容器接触处做弯月面，避免重面、错误法线和多余空气层。明确高光、透射与倒影的场景来源，降低机位看近侧边缘遮住多少液面。','Inspect the outer and inner walls, lip and base in section. Resolve the meniscus where liquid meets the vessel. Check for coincident faces, reversed normals and stray air layers. Identify what creates each highlight and reflection. Lower the camera to test occlusion by the near rim.'],
+  vehicle:['先校轴距、轮距、座舱比例与离地高度。检查轮胎接地形变、轮拱内衬、制动盘、门缝、玻璃包边和底盘。沿转向轴及悬架行程检查极值，转到侧后方观察反光线能否连续经过相邻钣件。','Set wheelbase, track, cabin proportion and ride height. Check tire contact, arch liners, brake discs, panel gaps, window seals and the underside. Test steering and suspension extremes. Follow a reflected line across adjacent panels from a rear three-quarter view.']
+};
+
+const outputs = {
+  model:['交付可复用的主体集合、原点、单位、层级、贴图和依赖说明。设整体三分之四、最近细节、背面三个具名机位。静态作品保持静态。','Deliver a reusable collection, origins, scale, hierarchy, maps and dependency notes. Name three cameras for the three-quarter view, closest detail and reverse view. Keep a still subject still.'],
+  walk:['保留已确认的交互入口。实走一条路线，检查贴地、碰撞、穿墙、窄道、透明排序和复位。对重复物采用实例与分级细节，连续推拉核查轮廓和阴影跳变。给出可运行入口和目标设备上的实测帧时。区分实时模型与影像回退。','Preserve existing navigation. Traverse a route and test ground contact, collisions, walls, narrow passages, transparency and reset. Instance repeated geometry, switch levels of detail and check for popping silhouettes and shadows. Supply a runnable entry and measured frame times on named hardware. Separate interactive 3D from image fallback.'],
+  film:['按给定时长、画幅和帧率核对连续帧段。写清每次移动的视觉动机、起幅、落幅与焦点，在关键动作后停稳。查接触前、接触、受力后和回稳，阴影和倒影同步。交付可编辑时间线、相机轨道与标记。','Map duration, framing and frame rate to continuous frame ranges. Give each camera move a visual reason, start, end and focus. Hold after important actions. Check approach, contact, response and settling, including shadows and reflections. Deliver an editable timeline, camera tracks and markers.'],
+  explode:['先保存装配态和各零件的局部变换。按真实约束依次释放紧固件，沿可取出的方向分层移开，保留一个固定参照。检查中间姿态、最大分离和复位，比较回装后的轴线与初态。展示性剖开单独标明。','Save the assembled transforms. Release fasteners in constraint order, move parts along viable extraction paths and leave one fixed reference. Check intermediate poses, maximum separation and reassembly against the initial axes. Label illustrative cutaways.'],
+  build:['先让观众看懂完工形体，再按实际支承关系展示基座、主结构、次级部件和收口。保留统一轴线与相机，在决定稳定性的节点停留。白模和材质版共用变换，交付分组和阶段标记。区分展示顺序与经考证的施工顺序。','Establish the finished form, then reveal foundation, primary supports, secondary members and finishing joints in load order. Keep alignment and camera fixed through comparison stages. Hold on a critical connection. Share transforms across clay and shaded versions. Deliver groups and markers. Label illustrative sequencing.'],
+  print:['以毫米标注成品尺寸和分件接口。检查封闭流形、外向法线、薄壁、悬垂、排空、支撑痕与装配公差。按实际工艺、材料和设备核对限制，未知值留为参数。导出后回读并检查切片，未经试打不得宣称已验证装配。','Record dimensions and interfaces in millimeters. Check watertight manifolds, normals, thin walls, overhangs, drain paths, support scars and tolerances. Keep unknown printer and material limits parametric. Reimport the export and inspect slices. Reserve fit claims for printed tests.']
+};
+
+// Match positive requests only. A narrowly scoped veto takes precedence for output and permission.
+const intents = {
+  stage: [
+    ['reverse', /反推|参考片分析|拆解.{0,5}(视频|运镜)|分析.{0,8}(视频|短片|参考片|镜头)|参考视频.{0,8}(提炼|拆解|分析|节奏)|(?:analy[sz]e|study|reverse.engineer|break down).{0,30}(?:video|clip|footage|shot)|video study/i],
+    ['look', /(?:精修|调整|修一下|改善|改进|改改|优化|提升).{0,13}(?:材质|质感|光照|布光)|材质.{0,6}(精修|假|塑料|反光|改善|不对)|像塑料|(?:improve|fix|refine|study).{0,30}(?:material|shader|surface|lighting)|looks? like plastic/i],
+    ['repair', /(?:现有|原来|已有|这个|现在|之前|原版|整体|重新).{0,10}(?:不够|模型|村|精修|场景|工程|作品|项目|优化)|精修|返修|重做|重制|改进|升级|改一下|穿模|修一下|修一修|再修|翻新|不自然|不真实|很假|细节太少|好假|显得假|一眼假|都糊|比例不对|优化一下|太假|太糊|不精致|像玩具|太艳|不够|失焦|塑料感|修复.{0,5}(?:工程|模型|画面|穿插)|\b(?:fix|refine|upgrade|existing|redo|improve|rework|rebuild|blurry|clipping)\b|looks? (?:fake|like a toy)/i]
+  ],
+  subject: [
+    ['world', /村庄|村子|村落|村寨|小村|山村|乡村|渔村|村里|整村|整个村|茶山|城市|古都|京师|长安城|北京城|整座北京|胡同|巷子|街巷|小巷|老街|条街|市井|夜市|集镇|城区|城池|三维地图|3D地图|园区|园林|园子|院落群|步行街|集落|高架路|高速公路|农场|田野|梯田|丛林|密林|群山|海岸线|沙滩|海滩|岛屿|海岛|城镇|古镇|古城|街区|街道|小镇|广场|码头|场景地图|沙盘|集市|港口|灯市|街市|整座城|全城|山谷|森林|茶园|沙漠|峡谷|山脉|环境场景|\b(?:village|hamlet|town|city|alley|block|courtyard complex|metropolis|farm|diorama|terrain|island|beach|cityscape|district|street|plaza|harbou?r|port|wharf|marketplace|forest|valley|landscape|canyon|desert)s?\b/i],
+    ['vehicle', /汽车|赛车|摩托|自行车|轿车|越野车|旅行车|飞机|客机|飞船|航天器|轮船|帆船|游艇|船体|单车|山地车|列车|高铁|地铁列车|火车|卡车|跑车|巴士|车身|轮胎|\b(?:car|bike|motorcycle|bicycle|truck|racecar|vehicle|truck|sailboat|yacht|ship|spaceship|airplane|aeroplane|aircraft|train|station wagon)s?\b/i],
+    ['arch', /屋子|窗户|窗框|门楼|民居|茶室|大楼|小楼|公寓|小店|楼房|商店|展馆|展厅|小院|宅子|大屋|客厅|书房|榫卯|屋檐|外立面|亭子|牌坊|庙宇|祠堂|城墙|城门|古塔|宝塔|佛塔|阁楼|四合院|宫阙|宫门|院子|卧房|桥面|建筑群|石桥|大桥|吊桥|栈桥|房子|房屋|房间|木屋|住宅|屋顶|建筑|灯塔|别墅|室内|房间|办公室|卧室|咖啡[店馆]|厨房|小屋|茶坊|木作铺|书店|大殿|故宫|天坛|古建|寺庙|楼阁|宫殿|博物馆|车站|教堂|厂房|水电站|城堡|桥梁|木桥|拱桥|庭院|餐厅|旅店|工作室|\b(?:lighthouse|building|architecture|tower|hut|apartment|façade|facade|restaurant|home|shrine|window|house|interior|room|bedroom|kitchen|cabin|cottage|temple|castle|palace|bridge|workshop|shop|station|courtyard|studio|cafe|library|plant room)s?\b/i],
+    ['human', /人物|角色|人像|盔甲|铠甲|头盔|士兵|侠客|小人|小孩|武将|渔夫|猎人|脸部|人脸|手办|拟人|巫师|女巫|女孩儿|女主|男主|布料|裙子|衣裙|斗篷|肖像|服装|衣服|少女|少年|年轻人|工人|老人|武士|骑士|装帧师|宇航员|舞者|手指|人体|小女孩|男孩|女孩|男人|女人|汉服|\b(?:character|woman|man|girl|boy|person|people|human|portrait|costume|outfit|clothing|figurine|armor|armour|soldier|cape|dress|wizard|knight|astronaut|bookbinder|dancer)s?\b/i],
+    ['object', /茶具|陶罐|茶壶|紫砂壶|汤碗|盖碗|瓷碗|砂锅|咖啡机|水龙头|闹钟|腕表|怀表|钟楼机芯|手机|笔记本电脑|电脑|显卡|鼠标|台式机|遥控器|电扇|风扇|留声机|游戏机|扬声器|相机|一支镜头|单反镜头|摄影镜头|光圈|镜筒|无人机|机械臂|机甲|机芯|仪器|发电机|发电站设备|机箱|收纳盒|箱子|行李箱|沙发|灯具|盏灯|夜灯|眼镜架|眼镜框|眼镜|吊灯|壁灯|钢笔|钢琴|小提琴|首饰|戒指|项链|珠宝|耳环|背包|皮包|手提包|皮鞋|运动鞋|球鞋|积木|玩具车|船模|雕塑|徽章|纽扣|镜间快门|镜头拆解|机械|器械|机器人|磨豆机|齿轮|发动机|涡轮|螺栓|手表|钟表|耳机|电话|打字机|录音机|收音机|开盘机|键盘|手柄|音箱|望远镜|水壶|乐器|吉他|家具|桌子|椅子|台灯|灯罩|产品|\b(?:camera|lens|shutter|teapot|pottery|vessel|espresso|kettle|sofa|smartphone|laptop|computer|phone|ring|jewelry|jewellery|pendant|earring|glasses frame|sneaker|boot|shoe|bag|backpack|sculpture|statue|chess piece|machine|motor|engine|gear|robot|grinder|watch|clock|speaker|product|guitar|device|chair|table|lamp|desk|headphone|turbine|keyboard)s?\b/i],
+    ['glass', /杯|茶汤|玻璃|香水|高脚杯|水滴|水珠|饮料|水壶里的水|液体|瓶|水面|水波|液面|水晶|酒壶|\b(?:glass|liquid|cup|vase|goblet|bottle|crystal|mug|wineglass|meniscus)\b/i],
+    ['nature', /植物|动物|生物|盆栽|一片叶|柿子|草丛|青草|盆景|兰花|牡丹|莲花|樱花|花束|散尾葵|荷花|蒲公英|枫叶|松林|小树|木棉|小鹿|猎犬|小马|骏马|白马|海豚|章鱼|小熊|龙虾|鹦鹉|海龟|巨龙|飞龙|神兽|毛茸茸|兔子|熊猫|蕨叶|蕨类|花朵|花瓣|玫瑰|树叶|片叶|树木|棵树|茶树|古树|树枝|松树|竹子|猫|小狗|犬|鸟|蝴蝶|鲸|鱼|狐狸|狮子|恐龙|昆虫|蘑菇|\b(?:plant|animal|fern|leaf|leaves|flower|grass|horse|dragon|creature|elephant|deer|rabbit|panda|tree|cat|kitten|puppy|dog|bird|butterfly|whale|fish|fox|lion|insect|mushroom)s?\b/i]
+  ],
+  output: [
+    ['print', /3\s*d\s*打印|三维打印|打印出|可打印|打印一|打印模型|切片|光固化|\b(?:3d[ -]?print\w*|fdm|sla|stl|3mf|printable)\b/i],
+    ['explode', /拆开|拆给|拆一下|逐件拆|拆成零件|拆下来|可拆卸|拆解|分解图|爆炸图|爆炸视图|爆炸动画|拆装|回装|装回|拆散|零件分离|拆出来|\b(?:exploded|explode|disassembl\w*|reassembl\w*|teardown)\b/i],
+    ['build', /建造过程|营造过程|施工过程|搭建过程|从地基|从无到有|逐层搭建|construction (?:sequence|process)|build sequence|from the ground up/i],
+    ['walk', /漫游|游览|能进去|进去逛|逛一圈|随便逛|到处逛|随便走|随便转|绕着看|可以拖|自由转|拖拽|环视|点开|点击|走一圈|互动|交互|探索|网页|浏览器|网站上|自由进出|可旋转|自由移动|走进|走进去|能逛|能自己走|可玩的|能转动看|可拖动|能绕|第一人称|three\.?js|webgl|\b(?:interactive|walk|walkthrough|click|rotate|drag|browser|website|web|navigate|explore|first.person|orbit)\b/i],
+    ['film', /动画|短片|成片|运镜|分镜|镜头运动|秒钟?的|长镜头|[0-9]\s*秒|[0-9]\s*fps|\b(?:film|cinematic sequence|animation|animate|shot list|tracking shot|fps|seconds?)\b/i]
+  ]
+};
+
+const probes = [
+  [/山村|村庄|村子|村落|村寨|全村|整村|村里|茶山|小村|茶坡|茶垄|茶园|乡村|渔村|village|hamlet|tea field/i,
+   '从山路或村口追到院坝、台阶和门槛。核对坡地高低两侧的柱脚、挡墙和排水沟。让不同住户的开间、维修痕迹与屋面年代有根据地变化。茶垄随等高线转弯，留出采摘通道，树冠下要看得见分叉和林缘过渡。保留地图底稿，将推演与测绘分开。',
+   'Trace a route from the village edge to a yard, steps and threshold. Check uphill and downhill footings, retaining walls and drainage. Vary bays, repairs and roof age according to use. On tea slopes, bend rows along contours, leaving picking paths. Reveal forks beneath the canopy. Separate mapped evidence from invention.'],
+  [/灯塔|lighthouse|beacon tower/i,
+   '从礁石、塔基、砌体追到悬廊斜撑和灯室。检查楼梯顶部的检修口是否贯通。按截面构造菲涅尔透镜的中心镜、环棱、压圈和固定片，保留玻璃前后表面。从海面和灯室内部各查一次灯束方向与遮挡，标明体积光近似。',
+   'Trace support from reef to footings, masonry, gallery struts and lantern. Check the stair opening through every deck layer. Section the Fresnel optic into bullseye, concentric steps, retaining rings and clips with front and back faces. Check beam occlusion from sea level and inside the lantern. Label volume approximations.'],
+  [/光圈|镜片|一支镜头|单反镜头|摄影镜头|相机镜头|机械镜头|镜间快门|aperture|iris blade|camera lens|shutter/i,
+   '沿光轴拆分镜筒、镜组、隔圈、光圈和螺纹压圈。检查叶片枢轴与拨环槽的约束，开、中、合三态均须保持搭接。用斜侧逆光检查镜片边厚和压圈座，防止玻璃悬空或穿框。',
+   'Separate the barrel, glass groups, spacers, iris and threaded ring on the optical axis. Constrain blade pins to the actuator slots and keep overlap through open, intermediate and closed states. Rake light across edge thickness and retaining seats to expose floating or intersecting glass.'],
+  [/磨豆机|coffee grinder|hand grinder/i,
+   '顺着手柄销、曲柄、主轴、轴承和内磨芯检查传动。木柄只绕销轴转，外磨圈有独立固定点。贴近调节环看滚花的终止位置和磨芯间隙。',
+   'Trace force through grip pin, crank, shaft, bearings and inner burr. Let the grip pivot on its pin and fix the outer burr separately. Inspect the knurl termination and burr gap.'],
+  [/雨|暴风|风暴|海浪|浪花|\b(?:storm|rain|rainy|raindrop|waves|stormy)\b/i,
+   '统一风向、重力与受力先后。仅在暴露面形成顺势水迹，背风和遮蔽面保留干区。让湿边改变反射和粗糙度，飞沫从可追溯的撞击处发出。不要用全屏雨纹盖住主体。',
+   'Unify wind, gravity and impact order. Trace water down exposed surfaces and keep sheltered areas dry. Change roughness and reflection across the wet edge. Give spray a real impact origin and keep the subject legible.'],
+  [/像玩具|塑料感|太假|好假|很假|一眼假|雷同|复制粘贴|都差不多|不够精致|looks? (?:fake|like a toy)|identical|plastic look/i,
+   '暂时关掉颜色和雾，检查过粗的柱件、等宽倒角、重复间距及不合尺度的缝。对重复件分别改变结构原型、安装关系和使用状态，不能只随机改色或加脏。',
+   'Temporarily remove color and fog. Check oversized members, identical bevels, repeated spacing and out-of-scale gaps. Vary construction, fitting and use across repeated units before changing colors or adding dirt.'],
+  [/糊|失焦|模糊|看不清|blur(?:red|ry)?|out of focus/i,
+   '同尺寸比较原始视口、源帧与输出。近物糊先查焦平面，移动才糊查快门，静止细纹消失再查 UV、纹理覆盖、采样、降噪和缩放。一次只改一项，禁止强锐化补焦。',
+   'Compare viewport, source and export at equal size. Check focal plane for foreground blur, shutter for motion-only blur, then UV coverage, sampling, denoising and rescaling for lost static detail. Vary one factor at a time.'],
+  [/匾额|招牌|牌匾|题字|字体|店招|signage|lettering|typeface/i,
+   '先校字形、书写方向和原始宽高比，再在实体基底上制作字口、固定件与接触阴影。侧看字与板的间距，禁止横向拉宽字形。',
+   'Check glyphs, reading direction and original aspect ratio. Seat strokes and fasteners on a solid backing, inspect their standoff from the side and avoid stretching type.'],
+  [/太艳|刺眼|过饱和|低饱和|对比度太高|oversaturated|too bright|muted palette/i,
+   '用灰阶复核主次和暗部层次，再查曝光、显示变换和溢出的颜色通道。控制大面积饱和度，只保留有依据的视觉重点。',
+   'Review value hierarchy in grayscale, then exposure, display transform and clipped channels. Keep large areas restrained and reserve saturation for motivated accents.'],
+  [/手工|木作|刨台|实木|木纹|木头|joinery|carpentry|wood grain/i,
+   '沿构件的长轴排木纹，切面单独处理端纹。在接合处保留阴缝、榫肩或合理的紧固痕迹，常握处和背面反光应有差异。',
+   'Align grain to the member and expose end grain at cuts. Preserve joint reveals, shoulders or fastening marks. Separate polish from handling and the untouched reverse.'],
+  [/古建|明代|明朝|万历|唐代|唐朝|宋代|宋朝|汉代|汉唐|清代|清朝|历史|复原|古城|museum reconstruction|historical|heritage/i,
+   '先定年代和地域。对照平面、立面、同期实物及修缮记录。为轮廓、装饰和配色分别注明依据，缺失部分允许推演并可单独隐藏。',
+   'Fix the period and region. Cross-check plans, elevations, period objects and repair records. Record the evidence for silhouettes, ornament and color. Make inferred parts separately hideable.'],
+  [/灯罩|lamp shade|lampshade/i,
+   '先定灯座接口与拆装方向，沿最窄镂空处量壁厚，检查拼缝是否压到薄弱区。装配与热环境没有实测时分别标为待验证。',
+   'Establish socket fit and insertion direction. Measure the narrowest web and keep seams away from weak points. Mark untested fit and thermal behavior separately.'],
+  [/三维打印|3\s*d[\s-]*print|3\s*d\s*打印|fdm|stl|切片/i,
+   '按装配方向安排分件与定位面，标注公差来源。区分可打印几何检查、试打结果与实际适用性。',
+   'Plan splits and registration along the assembly direction. Document tolerances. Distinguish geometry checks, printed tests and suitability in use.'],
+  [/网页|浏览器|three\.?js|webgl|webgpu|website|browser|web demo/i,
+   '在真实网页里验证交互与缩放，保留原有入口和返回路径。检查颜色空间、相机范围、贴图显存和阴影覆盖，记录测试设备、视口、绘制调用和帧时。低配回退明确标注。不能以截图替代漫游测试。',
+   'Test interaction and zoom in the running page. Preserve entry and return paths. Check color spaces, camera bounds, texture memory and shadow coverage. Log device, viewport, draw calls and frame time. Label fallbacks. Test the navigable scene itself.'],
+  [/glb|gltf|fbx|unity|unreal|ue5|godot/i,
+   '导出前核对坐标轴、单位、贴图打包、法线和动画范围。在目标环境重新导入，比较尺寸、枢轴、材质和可播放轨道。',
+   'Check export axes, units, packed maps, normals and animation range. Reimport into the target environment and compare dimensions, pivots, materials and playable tracks.']
+];
+
+// Use a more relevant construction check instead of attaching a generic
+// checklist to every object in a broad category.
+const specializations = [
+  ['world',/海滩|沙滩|岛屿|海岛|海岸线|beach|island|coastline/i,
+    '从水下坡面连到滩脊，检查波打线处的坡度、湿砂范围和碎石分选。用侧光检查水面与礁石交线。用漂积物或已知尺寸物件定尺度，近看不能有穿过岸线的波面。',
+    'Join the underwater slope to the berm. Check grade, wet sand and pebble sorting along the swash line. Inspect water meeting rocks in raking light. Set scale with driftwood or a known object. Check for wave geometry passing through land.'],
+  ['world',/森林|雪山|密林|峡谷|山脉|丛林|群山|沙漠|森林|forest|canyon|desert|mountains/i,
+    '先沿主脊、坡折与汇水线塑造大地形，控制从山体轮廓到脚边碎屑的尺度递进。岩层沿构造方向延续，植被随坡向、湿度和光照变化。检查近景落根、石块埋深和远景重复。',
+    'Shape ridgelines, breaks in slope and drainage first. Progress from large landforms to small debris. Continue bedding through outcrops and vary growth with aspect, moisture and light. Inspect root placement, stone embedment and distant repetition.'],
+  ['world',/城池|朝代|城门|古城|北京城|明代|长安城|京师|胡同|古镇|historical city|old town/i,
+    '锁定年代和复原边界。按水系、城垣、城门、干道、坊巷、院落逐级对位。用可考的门洞、路宽和轴线校准，不把后世改建倒推回目标年代。分别从高处、街口和檐下检查建筑密度、地形接合和转角背面。复原依据与推演分层保存。',
+    'Set a period and boundary. Align waterways, walls, gates, arteries, lanes and courtyards. Calibrate with documented openings, street widths and axes. Exclude later alterations. Check density, ground contact and back corners from above, at street level and under the eaves. Separate evidence and inference.'],
+  ['arch',/桥梁|木桥|拱桥|石桥|大桥|栈桥|吊桥|桥面|\bbridge\b/i,
+    '按桥型区分桥台、桥墩、跨越构件、桥面与护栏，核对相邻构件的搭接与落点。沿桥底反查支承，沿侧面看跨中轮廓与两端路面高差。将展示用结构假设与可验证资料分开。',
+    'Identify abutments, piers, span members, deck and rails appropriate to this bridge. Check seats and overlaps from beneath, then the profile and approaches from the side. Label illustrative assumptions separately.'],
+  ['arch',/窗户|窗框|门扇|窗格|window frame/i,
+    '量洞口、框深与墙厚，检查内外收口、框扇搭接、五金装配和排水坡向。核对开启扫掠范围与墙面的关系。从室内外各看一次玻璃边缘与压条。',
+    'Size the opening, reveal and wall. Inspect trim, sash overlap, hardware fit and drainage. Sweep the opening against the reveal and check the glazing edges and beads from both sides.'],
+  ['object',/茶壶|紫砂壶|盖碗|茶具|陶罐|瓷碗|汤碗|teapot|pottery|kettle/i,
+    '从剖面做出口沿、内膛、底足与断面厚度。壶类检查流口、出水孔、把手、盖座和气孔，沿开盖路径验证壶钮和壶身的间隙。用擦边高光检查器壁转折，避免口沿与内壁断开。',
+    'Build the lip, interior and foot from a wall section. For a pot, connect the spout bore, handle, lid seat and vent. Test lid removal and clearance. Trace a grazing highlight across the profile to catch broken rims.'],
+  ['object',/腕表|怀表|手表|机芯|钟表|watch|clockwork/i,
+    '从表壳截面分出表镜、密封圈、表盘、机芯座和底盖。核对指针层高、表冠轴的位置与表耳连接。展示机芯时，给每个可见齿轮可追踪的支点，按转动顺序检查间隙，无法考证的机构标为示意。',
+    'Section the case into crystal, seal, dial, movement seat and back. Check hand stacking, crown stem alignment and lug attachments. Give visible gears pivots and test clearances through rotation. Label conjectural mechanisms.'],
+  ['object',/项链|戒指|耳环|首饰|珠宝|jewell?ery|pendant|earring|gold ring|silver ring|diamond ring/i,
+    '检查佩戴方向、内圈弧面、搭扣和相邻链节的自由度。镶石处沿剖面核对腰棱、爪位和底部透空。用两条窄反光带检验抛光曲面的连续性，不凭观感给出制造保证。',
+    'Check wearing direction, inner curvature, clasp and link travel. For stones, section girdles, prongs and the open underside. Use paired strip reflections to inspect polished continuity. Leave fabrication claims unverified.'],
+  ['object',/手提包|背包|皮包|皮鞋|运动鞋|球鞋|backpack|handbag|sneaker|shoes?|boots?/i,
+    '沿裁片拆出面料、包边、内衬和加固件，缝线应随折边转弯。区分受拉、弯折和承托区，检查带端、孔眼与内侧接缝。让纹理沿裁向变化，避免印花穿过不连续的面料。',
+    'Build panels, bound edges, lining and reinforcement separately. Follow folds with stitching. Check tension, bending and support at strap ends, eyelets and inner seams. Orient grain per cut and stop patterns at fabric boundaries.'],
+  ['object',/雕塑|雕像|雕刻|雕塑品|塑像|像章|徽章|statue|sculpture/i,
+    '先检查主体大轮廓和负空间，再区分体块转折、浅浮雕、凹槽与加工痕迹。沿侧后方确认最深凹面、底部接合和重心落点。保留可退回的基础形体。',
+    'Check silhouette and negative spaces first, then separate primary planes, relief, recesses and tool marks. Inspect deep undercuts, base connection and balance from behind. Keep an editable base form.'],
+  ['vehicle',/飞船|飞机|航天器|客机|spaceship|aircraft|airplane|aeroplane/i,
+    '用三视图核对机身截面、翼身或舱段过渡和对称轴。划分外壳与开口内壁，检查舱盖、进排气或推进装置接口、检修盖和活动件极限位置。保留功能推断标记。',
+    'Cross-check body sections, wing roots or module transitions and symmetry in orthographic views. Model shell thickness at openings. Check canopy, inlets or thruster mounts, access covers and moving limits. Label inferred functions.'],
+  ['vehicle',/轮船|船体|游艇|帆船|ship\b|yacht|sailboat/i,
+    '用横剖面复核船首到船尾的型线、水线与干舷。连接舷墙、甲板、舱口、系缆点与舵件。检查水面贴合和甲板排水，船尾回看可见构件都需有固定点。',
+    'Cross-check hull sections from bow to stern, waterline and freeboard. Connect bulwarks, deck, hatches, mooring points and rudder. Inspect the waterline, drainage and mountings in the stern view.'],
+  ['vehicle',/自行车|单车|山地车|bicycle|\bbike\b/i,
+    '先定轮径、前叉、车架和五通位置，再沿中轴、牙盘、链条、后齿和轮毂核对传动。检查辐条交织、刹车间隙、转把极限和轮胎着地。',
+    'Align wheels, fork, frame and bottom bracket. Trace chainring, chain, sprocket and hub along the drivetrain. Inspect spoke lacing, brake clearance, steering lock and tire contact.'],
+  ['vehicle',/列车|火车|高铁|train\b/i,
+    '将钢轨中心、轨面、轮对和转向架作为定位基准。检查轮缘、轴箱、车钩、车厢过渡和车门退让。弯道核对转向架偏转与车厢端部净空，从低机位复查轮轨接触。',
+    'Align rails, wheelsets and bogies. Check flanges, axle boxes, couplers, gangways and door clearance. Verify bogie yaw and end clearance on curves. Inspect rail contact from below.'],
+  ['nature',/蕨|植物|叶|草丛|树|花朵|牡丹|玫瑰|盆栽|盆景|\b(?:leaf|leaves|fern|tree|plant|flower|rose|foliage)/i,
+    '从根部、分枝到叶柄逐级确定附着点。按叶龄与朝向改变叶序、边缘卷曲、厚度和背光透射。近看叶脉应随叶面弯折，远看树冠或叶簇应有疏密与透空。',
+    'Connect roots, branches and petioles. Vary arrangement, edge curl, thickness and translucency with age and exposure. Bend veins with the leaf surface and preserve gaps between clusters at a distance.'],
+  ['nature',/动物|猫|狗|马|熊|鱼|狗|鲸|鸟|兔|龙|蝴蝶|\b(?:animal|cat|dog|horse|bear|whale|fish|bird|rabbit|dragon|butterfly)/i,
+    '按物种和姿态核对体段、关节与支撑关系。毛发、羽片、鳞片或翅脉遵循真实附着方向，仅处理适用部分。用剪影检查动作重心，从腹侧验证肢体连接与遮挡。',
+    'Match body segments, joints and support to species and pose. Align fur, feathers, scales or wing veins with attachment where relevant. Inspect balance in silhouette and connections from below.']
+];
+
+const additions = [
+  [/小巷|夜市|街巷|胡同|灯市|街市|条街|市井|night market|alley/i,
+   '沿街走一遍，标出一处窄口、一个转角和一个远端地标。让店铺进深、招牌尺度、摊位背面和通行空间经得住回看。夜景灯光需要灯芯或其他可解释的来源。',
+   'Walk the street through a pinch point, a corner and a distant landmark. Resolve storefront depth, sign scale, stall backs and walking clearance. Give each pool of night light a source.'],
+  [/雪后|雪地|落雪|大雪|积雪|snow/i,
+   '积雪厚度跟随朝向、风影和坡度变化。核对檐下干区、压实脚印边缘与融水去向，白色亮部保留表面起伏。',
+   'Vary snow depth with exposure, shelter and slope. Check dry zones, compacted prints and meltwater paths. Preserve relief in the highlights.'],
+  [/盔甲|铠甲|武士|甲片|\b(?:armou?r|samurai)\b/i,
+   '沿肩、肘、腰把甲片和软衬分层。检查抬臂、屈肘时的滑移、绑带和遮盖关系。用有依据的年代与地区制式，避免拼凑相冲突的形制。',
+   'Layer plates and padding at shoulders, elbows and waist. Test sliding overlaps and strap tension on raised and bent arms. Keep fittings consistent with the documented period and place.'],
+  [/机械键盘|键帽|键盘|keyboard|keycap/i,
+   '分开键帽、轴心、定位板与外壳。检查大键稳定器、下压行程和键帽之间的间隙，侧视能看清各排高度变化。',
+   'Separate caps, switches, plate and case. Check stabilizers, downstroke and cap clearance. Show row profiles from the side.'],
+  [/低多边形|低模|低面数|卡通|绘本|二次元|风格化|low[ -]?poly|stylized|toon|storybook/i,
+   '保留有意的简化与色块。把面数优先用在剪影、转折和接触边，远看要能辨认姿态。用有限色阶区分表面，避免强行增加写实噪点。',
+   'Honor deliberate simplification. Spend faces on silhouette, plane breaks and contact edges. Check the pose at thumbnail scale. Separate surfaces with a restrained value range and avoid gratuitous photo noise.'],
+  [/微距|特写|拉近|近看|凑近|放大看|close[ -]?up|macro|up close/i,
+   '以最近观看距离反推倒角宽度和贴图覆盖。选一条轮廓、一处接缝和一条高光，原尺寸检查锯齿、重复纹和高光断裂。',
+   'Work backward from the closest view to choose bevel size and map coverage. Inspect a silhouette, seam and highlight at native resolution for aliasing, repeats and broken reflections.'],
+  [/夕阳|朝阳|落日|日出|黄昏|晨光|晨曦|sunset|sunrise|dawn|dusk|golden hour/i,
+   '先定低角度光源与投影方向，再平衡暖直射和天空回光。检查背光边缘、暗部材质和亮面色阶，避免全图统一染橙。',
+   'Set low sun and shadow direction. Balance warm direct light with skylight. Inspect rim light, shadow materials and highlight gradation without an overall orange tint.'],
+  [/blender|\.blend\b|bpy/i,
+   '在 Blender 中按资产和功能分集合，核对原点、缩放、修改器顺序与实例引用。保留可编辑版本，打包或相对引用依赖，重开 .blend 核对缺失贴图。',
+   'In Blender, organize collections by asset and function. Inspect origins, scale, modifier order and instance links. Keep an editable version, pack or relativize dependencies and reopen the .blend to check maps.'],
+  [/手机端|手机上|移动端|平板端|安卓|低配|mobile|android|iphone/i,
+   '在目标窄屏上验证一指旋转、双指缩放和复位。先减少不可见面、无效阴影和远景贴图开销，保持近景轮廓。没有真机时不要声称已测。',
+   'Test touch rotation, pinch zoom and reset on the target small screen. Reduce hidden geometry, unnecessary shadows and distant map cost before cutting nearby silhouettes. Report when no device test was possible.']
+];
+
+
+
+
+
+const excluded = /(?:不要|(?<!特|分|个|区|告|识|判|辨|性|类|离|级)别(?!墅)|不用|无需|不能|不准|先不|不(?:希望|想|要|需要|做|加|用)|去掉|禁止|取消|不做|没有|不加|不使用|\bno(?:t)?\s+|without\s+|avoid\s+|don't\s+|do not\s+)(?:(?![，。！？、；,.!?;\n]|只要|改成|但|而是|只想|想要|只做|只看|再做|先做|instead|but).){0,30}/gi;
+const stageOnly = /(?:不要|不许|别|不用|先不|暂不|不需要)(?:改动|动|改|修改|创建|生成|打开|新建)(?:原|已有|这个|我的|任何)?(?:工程|模型|源文件|文件)|先(?:分析|只看|评估).{0,12}(?:别做|不做)|(?:只|仅)(?:想|需要|希望)?(?:要|做|写|输出|帮我|先|给我|出|要你写)?(?:一[个份条版套])?(?:分析|反推|提示词|建议|方案)|(?:先|暂时)?(?:别|不要|不许|不用|不需|不)(?:动手|动|直接)?(?:做|改|建模|操作)(?:模型|工程|文件|了|[，。,.\s]|$)|\b(?:analysis only|plan only|prompt only|only (?:a |the )?prompt|only (?:write|analy[sz]e)|do not (?:edit|build|modify))\b/i;
+const noRender = /(?:不要|先不|别|不准|不许|禁止|不|暂缓|取消|无需|免|不用|不需要)[^，。！？,.!?\n]{0,7}(?:渲|出图|跑图)|\b(?:no|without|skip|never|don't|do not|avoid)\b.{0,18}(?:render|stills?)|暂不出片/i;
+const justOne = /(?:最多|仅|就|只|至多|上限|限).{0,9}(?:一|1)(?:张|帧)|(?:one|1) (?:test )?(?:still|render|frame)\b/i;
+const ownOnly = /(?:不|禁止|别|无需).{0,7}(?:联网|下载|外部素材|外部资产|外部资源)|仅用自有|只用我|离线制作|no (?:external|download)|only my assets|offline only/i;
+const customOnly = /(?:全|自己|全部)自建|(?:不要|禁止|不用|别用).{0,5}(?:现成|外部|网上的|第三方)模型|from scratch|no stock models/i;
+const noMotion = /(?:不要|别|不做|不用|无需|不需要|不加|禁止).{0,4}(?:动画|运镜|短片|运动)|只要静态|静态模型|\b(?:no animation|still only|static (?:model|only))\b/i;
+
+function matchRequest(key, text, fallback) {
+  return intents[key].find(([,re])=>re.test(text))?.[0] ?? fallback;
+}
+function selectOpt(opts, key, fallback) {
+  const v=opts[key];
+  return v && v!=='auto' && Object.hasOwn(labels[key],v) ? v : fallback;
+}
+function readIntent(input, opts={}) {
+  const text=String(input??'').normalize('NFKC').trim().replace(/[’]/g,"'");
+  const positive=text.replace(excluded, ' ');
+  const inferred=matchRequest('stage',positive,'create');
+  const intentionallyPlayful=/(?:想|可以|要|故意|希望|做成|就|就像).{0,6}像玩具|像玩具一样|玩具般|toy[- ]like (?:style|aesthetic)|want .{0,25}look like a toy/i.test(positive);
+  const stage=selectOpt(opts,'stage',intentionallyPlayful?matchRequest('stage',positive.replace(/像玩具|looks? like a toy/gi,''),'create'):inferred);
+  const subject=selectOpt(opts,'subject',matchRequest('subject',positive,'general'));
+  let output=selectOpt(opts,'output',matchRequest('output',stage==='reverse'?positive.replace(/拆解(?:视频|运镜|镜头|短片)/g,'') : positive,'model'));
+  if (noMotion.test(text)&&output==='film') output='model';
+  const analysis=stage==='reverse'||stageOnly.test(text);
+  let render=selectOpt(opts,'render','none');
+  if (analysis||noRender.test(text)||output==='print') render='none';
+  if (render==='two'&&justOne.test(text)) render='one';
+  let source=selectOpt(opts,'source','rights');
+  if(ownOnly.test(text))source='own';
+  if(customOnly.test(text)&&source!=='own')source='original';
+  return {stage,subject,output,source,render,analysis,positive,intentionallyPlayful};
+}
+
+function timing(text, en) {
+  const s=text.match(/(\d+(?:\.\d+)?)\s*(?:秒|s(?:ec(?:ond)?s?)?\b)/i);
+  const rate=text.match(/(\d+(?:\.\d+)?)\s*(?:fps\b|帧每秒|帧\/秒|帧率)/i) || text.match(/(?:帧率|fps)\s*(?:为|是|=|:)?\s*(\d+(?:\.\d+)?)/i);
+  if(!s||!rate||!(+s[1]>0&&+rate[1]>0&&+s[1]<1e6&&+rate[1]<1000))return '';
+  const n=Math.round(+s[1]*+rate[1]);
+  if(!n)return '';
+  return en?'For the '+s[1]+' s segment at '+rate[1]+' fps, plan '+n+' frames ('+(n/rate[1]).toFixed(3)+' s).':
+    '按 '+s[1]+' 秒、'+rate[1]+' fps 核算该段共 '+n+' 帧，取整后时长 '+(n/rate[1]).toFixed(3)+' 秒。';
+}
+function compose(input, opts={}) {
+  const brief=String(input??'').trim();
+  if (!brief) throw new Error('EMPTY_INPUT');
+  if(brief.length>5000)throw new Error('INPUT_TOO_LONG');
+  const meta=readIntent(brief,opts);
+  const {positive,stage,subject,output,render,source,analysis}=meta;
+  const en=opts.lang==='en', lang=en?'en':'zh', compact=opts.length==='short';
+  const tr=(zh,eng)=>en?eng:zh;
+  const t=pair=>pick(pair,lang);
+  const detailText=meta.intentionallyPlayful?positive.replace(/像玩具|looks? like a toy/gi,''):positive;
+  const rules=[...probes,...additions].filter(([re])=>re.test(detailText));
+  const specialty=specializations.find(([kind,re])=>kind===subject&&re.test(positive));
+  const lines=[];
+  const add=(title,...parts)=>{
+    const body=parts.filter(Boolean).join('\n');
+    if (body) lines.push(title+'\n'+body);
+  };
+  add(tr('我的需求','Request'),brief);
+  const areas=specialty?specialty[en?3:2]:t(subjects[subject]);
+  const scene=['world','arch'].includes(subject);
+  const form=output==='walk' && !scene && !/漫游|走进|步行|第一人称|walkthrough/i.test(positive)
+    ? tr('交付可操作的模型查看器。以主体为旋转中心，检查缩放上下限、近裁面、拖动或触控、部件选中和复位。核对透明排序、轮廓跳变及目标设备的帧时。','Deliver a working viewer. Orbit the subject and check zoom limits, near clipping, drag or touch, part selection and reset. Check transparency, silhouette popping and frame times on the target device.')
+    : t(outputs[output]);
+  const lead=s=>s.match(/^[\s\S]*?(?:。|\.(?= |$))/)?.[0]||s;
+  const suggestions=rules.slice(0,compact?3:8).map(p=>'• '+(compact?lead(p[en?2:1]):p[en?2:1]));
+  const alsoMotion=output!=='film'&&output!=='print'&&!noMotion.test(brief)&&/动画|短片|运镜|摄影机运动|animate|animation|film\b/i.test(positive);
+  const extraMotion=alsoMotion ? tr('另保留可编辑动作轨道。核对起幅、接触、行程极值与落幅。','Include editable tracks. Check opening, contact, travel limits and ending poses.'):'';
+  const framePlan=output!=='print'?timing(positive,en):'';
+  const limit=render==='none'
+    ? tr('本轮不出渲染帧。用已有图片、几何数据和允许的视口检查，未验证的最终画质单独标注。','Do not render new frames. Use existing images, geometry and permitted viewport checks. Mark unverified final appearance.')
+    : tr('同一项目累计最多试渲'+(render==='one'?'一张':'两张')+'静帧，须已获授权。扣除已有试帧和返修帧，余量不明则不渲染。','Allow at most '+(render==='one'?'one test still':'two test stills')+' over the entire project if authorized. Count prior attempts and revisions. If the remaining allowance is unknown, skip rendering.');
+  const material={
+    rights:tr('仅使用有权使用的素材，记录外部资产来源、许可和修改。','Use authorized assets and document their sources, terms and changes.'),
+    original:tr('主体与配景网格全部自建，仅用有权使用的纹理。','Build all meshes from scratch. Use authorized textures only.'),
+    own:tr('只用自行建模、程序材质和我有权提供的素材，不联网取材。','Use only original geometry, procedural materials and authorized inputs I provide. No external downloads.')
+  }[source];
+  const policy=tr('服从原要求中更严格的限制。未经明确授权，不上传工程、不批量渲染或导出视频、不租机、不付费。','Respect stricter project limits. No uploads, batch rendering, video exports, rentals or spending without explicit permission.');
+  if(stage==='reverse'){
+    add(tr('研究边界','Scope'),t(stages.reverse));
+    if(compact){
+      add(tr('交付文字','Text only'),
+        tr('按时间段列出可见事实、可能的运镜、转场依据和不确定处。根据新题材改写一条镜头提示词和一条建模提示词。不要创建工程、渲染或上传文件。','List visible facts, possible camera moves, transitions and uncertainty by time range. Write original camera and modeling prompts for the new subject. Do not build, render or upload files.'),
+        lead(areas),...suggestions,material);
+      return {text:lines.join('\n\n'),meta};
+    }
+    add(tr('逐段观察','Evidence by shot'),
+      tr('先确认能实际打开的片段、时长、画幅、帧率和声音。按起幅、关键变化、落幅取样，跨切点核对相邻帧。仅有截图时标出未知区间。','Verify accessible clips, duration, aspect, frame rate and sound. Sample openings, key changes and endings. Check both sides of cuts. Mark gaps when given screenshots.'),
+      tr('每段写出时间段、能看见的事实、可能的镜头动机、可移植的制作方法和复查办法。用近远景的相对位移区别相机移动与变焦，不能确定就保留多种解释。','For each segment give time range, observations, likely motivation, transferable technique and a verification step. Use parallax to distinguish camera travel from zoom. Preserve uncertainty.'));
+    add(tr('转译为新题材','Translation to a new subject'),
+      tr('提炼观察顺序和节奏，让新题材自身的因果关系触发每次转场。另定主体、造型、情节与构图。以下要点只用于撰写后续指令。','Extract the rhythm and viewing order. Give each transition a cause in the new subject. Devise an original design, narrative and composition. Apply the following only to the proposed brief.'),
+      areas,...suggestions, output==='model'?'':form,material);
+    add(tr('只交付文字','Text deliverables only'),tr('交付观察表和两段可直接复制的提示词。第一段写视觉与镜头，第二段写建模、空间、装配与验收。说明还缺什么证据。本轮不要搭建工程、渲染或调用外部服务。','Deliver an evidence table and two copy-ready prompts. Cover art direction and camera in one, geometry, space, assembly and checks in the other. List missing evidence. Do not build, render or call an external service.'));
+    return {text:lines.join('\n\n'),meta};
+  }
+  if(analysis){
+    add(tr('只交付文字','Text only'),tr(
+      '只写一份可直接交给建模人员的制作方案。本轮不创建或修改文件，不建模、不渲染、不上传，也不调用外部服务。以下要求用于写方案，请始终使用将来时。',
+      'Deliver a written production plan for a modeler. Do not create or edit files, model, render, upload or use external services. Present the requirements below as proposed future work.'));
+    add(tr('方案重点','Plan focus'),...suggestions,
+      tr('结合实际可用的参考，列出已知条件和需要推定的尺寸。写清几何构造、材质与光源、最近观察位置和可复查的验收标准。','List available evidence and assumptions about size. Specify geometry, materials, light sources, closest view and measurable checks.'),
+      stage==='repair'&&tr('先列需要保护的部分、疑似原因和每个问题的同机位对照办法。','Identify what must stay unchanged, likely causes and a matched-view comparison for each issue.'),
+      stage==='look'&&tr('说明如何用同一条高光分别验证表面法线、粗糙度与透射。','Describe how the same highlight could test normals, roughness and transmission.'),
+      compact?lead(areas):areas);
+    add(tr('后续制作规格','For future production'),compact?lead(form):form,framePlan,extraMotion,material,
+      tr('列出待确认条件和可能失败的检查项，不得声称已经完成制作。','List open questions and possible failure cases. Make no claim that production has begun.'));
+    return {text:lines.join('\n\n'),meta};
+  }
+  if (compact) {
+    add(t(labels.stage[stage])+' · '+t(labels.output[output]),lead(t(stages[stage])),
+      specialty?areas:lead(areas),...suggestions,
+      tr('用真实几何保证轮廓、遮挡和视差，检查相接处的厚度、间隙与法线，侧光下复核材质差异。','Model silhouette, occlusion and parallax in real geometry. Inspect thickness, clearance and normals at joins and compare materials under side light.'),
+      output==='model'?'':form,framePlan,extraMotion);
+    add(tr('验收和限制','Checks and limits'),
+      tr('保留原件，用主视、最近和背面三处复查，区分实测与未验证项。保留可编辑工程与依赖说明。','Preserve originals. Check main, close and rear views. Label unverified claims. Keep editable files and dependency notes.'),
+      material,limit,policy);
+    return {text:lines.join('\n\n'),meta};
+  }
+  add(tr('针对这次需求','Specific checks'),...suggestions);
+  add(t(labels.stage[stage]),t(stages[stage]));
+  add(tr('造型与结构','Shape and construction'),areas,
+    tr('统一单位，列一项尺寸依据和两组可交叉核对的比例。先做全局白模，再选最难的连接做样件。检查负空间、厚度、支承、倒角、穿插、重面和法线，再扩展到完整范围。','Set units, one reference dimension and two proportional checks. Block out the full scene, prototype the hardest connection, then inspect negative space, thickness, support, bevels, intersections, duplicate faces and normals. Propagate the result across the requested scope.'),
+    tr('凡影响轮廓、视差、投影或关键反射的结构，用真实空间几何表现。禁止用整景图片、平面推拉或生成视频代替主体。','Use spatial geometry where silhouette, parallax, shadows or key reflections depend on it. Do not substitute scene images, flat image moves or generated video for the subject.'));
+  if (output==='print'){
+    add(tr('几何与工艺','Geometry and process'),tr(
+      '按制造尺寸检查真实壁厚、盲孔、孤立壳体和相邻零件的干涉。仅有纹理或法线表现的细节不会出现在实体上。分别保留展示网格与制造网格，标记所有修改过的配合面。',
+      'Inspect physical wall thickness, blind holes, isolated shells and part interference at fabrication scale. Texture and normal detail will not transfer to a print. Separate display and fabrication meshes. Mark modified mating faces.'));
+  } else add(tr('材质与照明','Materials and lighting'),
+    tr('沿用指定风格。先用中性侧光检查两种相邻表面，再换目标光。分开控制本色、粗糙度、法线和必要的透射。纹理沿制造或生长方向排列，记录每次重复的实际宽度。磨损必须能追溯到接触、日晒或水迹，保留完好区。','Preserve the intended style. Compare two adjacent materials under neutral raking light and the target light. Separate base color, roughness, normals and any transmission. Align texture with manufacture or growth, record physical repeat width, and limit wear to actual contact or exposure.'),
+    tr('交代主光、暗部回光和反射来源，前中后景保留可读的尺度参照。保持核心细节清晰，不借强景深、过曝、浓雾或过度降噪掩盖瑕疵。','Motivate the key, bounce and reflections. Keep readable scale cues across depth. Preserve focus on the critical detail. Avoid hiding errors with blur, clipping, fog or denoising.'));
+  add(t(labels.output[output]),form,framePlan,extraMotion);
+  add(tr('验收与交付','Verification and delivery'),
+    output==='print'?tr('保留原件。交付带单位说明和尺寸校验的可编辑源模型、分件文件、装配方向与未试打项。复查切片中的薄壁与底层。','Preserve originals. Supply editable models, part files, units, dimensions, assembly directions and untested items. Recheck thin walls and first layers in the slicer.'):tr('保留原件。设主视、最近和侧后三个检查位。关闭材质检查接合与着地，再在目标画幅检查一处材料交界。选同一对顶点记录实际间距和不同机位上的像素跨度。投影数据不能代替原图检查。','Preserve originals. Check the main, closest and reverse angles. Inspect joins and grounding in clay, then a material boundary at target size. Record one vertex pair’s spatial separation and pixel span across views. Validate the actual image independently.'),
+    tr('主动找出最易穿帮的一处。记录对象、机位、问题、修复动作和同条件复查结果。区分实测、估算与未验证。交付可编辑源文件、依赖清单和复现步骤，独立重开检查。工具受限时写明实际做到哪一步，不能把方案说成成品。','Find the weakest spot and record object, view, problem, fix and a matched recheck. Separate measured, estimated and unverified results. Deliver editable files, dependencies and reproduction steps. Reopen independently. Report limits and actual progress honestly.'));
+  add(tr('工作限制','Boundaries'),material,limit,policy);
+  return {text:lines.join('\n\n'),meta};
+}
+
+
+
+
+const $ = id=>document.getElementById(id);
+const makeNode = (tag, value)=>{
+  const node = document.createElement(tag);
+  if(value != null) node.textContent = value;
+  return node;
+};
+const copybook = {
+  title:['MeshBrief · 把一句话变成 3D 建模提示词','MeshBrief · 3D modeling prompts in plain language'],
+  lang:['EN','中文'], help:['使用说明','How to use'],
+  h1:['把想法变成','Your idea, in a'],
+  h2:['3D 建模提示词','3D modeling prompt'],
+  subtitle:['用自己的话说说想做什么。自动补全结构、材质、镜头和验收要求，复制后就能交给建模助手。','Describe what you want to make. Get a copy-ready brief with geometry, materials, camera angles and practical checks.'],
+  question:['描述你的建模需求','Describe your model or project'],
+  placeholder:['比如，我想做一座暴雨里的海上灯塔，拉近能看清透镜边缘和玻璃上的水痕……','Try a lighthouse in a storm. Up close, I want to see the edge of the lens and water streaks on the glass…'],
+  options:['调整要求','Settings'],generate:['生成提示词','Create prompt'],
+  try:['试一试','Try one'],all:['全部示例','All examples'],
+  lens:['镜头拆解示意','Lens assembly'],use:['试用示例','Try example'],
+  open:['拆开','Explode'],closed:['合拢','Assemble'],range:['调整镜头零件间距','Lens part spacing'],
+  result:['建模提示词','Your prompt'],back:['关闭提示词','Close prompt'],
+  short:['简洁','Short'],full:['完整','Full'],
+  txt:['下载 TXT','Save TXT'],copy:['复制提示词','Copy prompt'],copied:['已复制','Copied'],
+  manual:['已选中提示词，请按 ⌘/Ctrl + C 或长按复制。','Text selected. Press ⌘/Ctrl + C or touch and hold to copy.'],
+  privacy:['本地生成，输入不上传','Private, runs locally'],offline:['下载离线版','Download offline'],
+  local:['离线版 · v1.0','Offline · v1.0'],
+  close:['关闭','Close'],clear:['清空输入','Clear text'],restore:['撤销替换','Restore my text'],
+  settings:['调整生成要求','Prompt settings'],reset:['恢复默认','Use defaults'],apply:['应用设置','Apply settings'],
+  stage:['工作阶段','Task'],subject:['建模对象','Subject'],output:['交付形式','Output'],source:['素材范围','Assets'],render:['试渲上限','Test renders'],
+  tip:['留在「自动识别」即可按原话判断。设置只改变提示词，原话里更严格的限制会保留。','Leave fields on Automatic to follow your words. These settings only change the text. Stricter limits in your description take priority.'],
+  cards:['选择一个示例','Pick an example'],
+  error:['先写一句你想做的模型，或直接选一个示例。','Describe what you want to model, or choose an example.'],
+  tooLong:['请将描述缩短至 5000 字符以内。','Shorten the description to 5,000 characters.'],
+  hotkey:['按 ⌘ 或 Ctrl + 回车生成','Press ⌘ or Ctrl + Enter to generate'],
+  ready:['提示词已生成','Prompt ready']
+};
+const guide=[
+  [['01　说出你在意的细节','01　Name one detail you care about'],
+   ['可以从一句话开始。例如「整座山村看起来像玩具，想从茶园走到任何一户门前」。也可以补上软件、用途、最近观看距离和限制。按 ⌘ / Ctrl + 回车即可生成。','Start with “My village looks like a toy. Let me walk from the tea field to any doorstep.” Add your tools, intended use, closest view or limits. Press ⌘ / Ctrl + Enter.']],
+  [['02　看看它理解了什么','02　Review the interpretation'],
+   ['提示词上方列出任务、对象和交付形式。点这行字即可纠正判断。默认不安排试渲。涉及分析视频或只写方案时，提示词会保留文字交付的边界。','Check the task, subject and output above the prompt. Click that line to make corrections. Test renders default to zero. Video studies and planning-only requests stay text-only.']],
+  [['03　带着提示词去建模','03　Take it to your modeling tool'],
+   ['复制后，连同有权使用的参考资料或工程副本交给能操作三维软件的助手，也可以照着清单自己做。返修时再描述具体破绽，比较同角度的变化。','Use the prompt with a 3D-capable assistant and authorized references or a project copy. You can also work through it yourself. For revisions, describe a visible problem and compare matched viewpoints.']],
+  [['关于本地生成','Local generation'],
+   ['MeshBrief 在浏览器中用中英文关键词和规则拼合制作要求。它不读取视频、不生成模型、不上传输入，也不需要 API 密钥。切换语言只改变界面和模板，保留你的原话。刷新前请复制或下载结果。','MeshBrief uses local Chinese and English rules to assemble instructions. It does not inspect video, build models or upload input. No API key is required. Language changes affect templates and labels, preserving your wording. Save before refreshing.']]
+];
+const params = new URLSearchParams(location.search);
+let lang = ['zh','en'].includes(params.get('lang')) ? params.get('lang') :
+  (/^zh/i.test(navigator.language)?'zh':'en');
+const tr = p=>pick(p,lang), msg = k=>tr(copybook[k]);
+const initial = ()=>({stage:'auto',subject:'auto',output:'auto',render:'none',source:'rights'});
+let options = initial(), variant='full', active=null, previous=null, current='', feedback=0;
+const samples = new Map(examples.map(ex=>[ex[0],ex]));
+const editor=$('request'),result=$('result'),preview=$('preview');
+function label(id, key){
+  $(id).setAttribute('aria-label',msg(key));
+  $(id).title=msg(key);
+}
+function localize(){
+  document.documentElement.lang=lang==='zh'?'zh-CN':'en';
+  document.title=msg('title');
+  document.querySelectorAll('[data-k]').forEach(el=>el.textContent=msg(el.dataset.k));
+  document.querySelectorAll('#quick [data-sample]').forEach(el=>el.textContent=tr(samples.get(el.dataset.sample)[1]));
+  for(const key of ['clear','close','back']) label(key,key);
+  label('spread','range');
+  $('make').title=msg('hotkey');
+  $('detected').title=msg('options');
+  editor.placeholder=msg('placeholder');
+  if(location.protocol==='file:'){
+    $('offline').removeAttribute('href');
+    $('offline').querySelector('svg').style.display='none';
+    $('offline').querySelector('span').textContent=msg('local');
+  }
+  $('warning').hidden=true;
+}
+function setCount(){
+  const n=Object.keys(options).filter(k=>options[k]!==initial()[k]).length;
+  $('count').hidden=!n;
+  $('count').textContent=n;
+}
+function clearFeedback(){
+  clearTimeout(feedback);
+  $('copy-note').hidden=true;
+  $('copy').querySelector('span').textContent=msg('copy');
+  $('copy').querySelector('use').setAttribute('href','#duplicate');
+}
+function hide(){
+  current='';
+  clearFeedback();
+  result.hidden=true;
+  $('diagram').hidden=false;
+  $('status').textContent='';
+  preview.replaceChildren();
+  $('tags').textContent='';
+}
+function refresh(){
+  $('warning').hidden=true;
+  $('clear').hidden=!editor.value;
+  $('restore').hidden=!previous;
+  setCount();
+}
+function show(move=false){
+  const brief=editor.value.trim();
+  refresh();
+  if(!brief||brief.length>5000){
+    hide();
+    $('warning').textContent=msg(brief?'tooLong':'error');
+    $('warning').hidden=false;
+    editor.focus();
+    return;
+  }
+  const {text,meta}=compose(brief,{...options,lang,length:variant});
+  current=text;
+  clearFeedback();
+  $('tags').textContent=['stage','subject','output'].map(k=>tr(labels[k][meta[k]])).join('  ·  ');
+  for(const v of ['full','short']) $(v).setAttribute('aria-pressed',String(v===variant));
+  // Render the original request as one text node, even if it contains headings or HTML.
+  preview.replaceChildren();
+  const appendSection=(title,body)=>{
+    preview.append(makeNode('strong',title),makeNode('p',body));
+  };
+  const first=text.indexOf('\n');
+  appendSection(text.slice(0,first),brief);
+  for(const section of text.slice(first+1+brief.length).trimStart().split('\n\n')){
+    const e=section.indexOf('\n');
+    if(e>0)appendSection(section.slice(0,e),section.slice(e+1));
+  }
+  $('diagram').hidden=true;
+  result.hidden=false;
+  preview.scrollTop=0;
+  $('status').textContent=msg('ready')+' · '+$('tags').textContent;
+  if(move){
+    $('rt').focus({preventScroll:true});
+    if(matchMedia('(max-width:830px)').matches)$('viewer').scrollIntoView({block:'start'});
+    else if(result.getBoundingClientRect().bottom>innerHeight)result.scrollIntoView({block:'nearest'});
+  }
+}
+function remember(){
+  if(editor.value.trim() && !active)previous={text:editor.value,options:{...options},shown:!result.hidden};
+}
+function useSample(id, move=true){
+  if(!samples.has(id))return;
+  remember();
+  active=id;
+  editor.value=tr(samples.get(id)[2]);
+  editor.scrollTop=0;
+  options=initial();
+  show(move);
+}
+function fillSettings(values){
+  $('fields').replaceChildren();
+  for (const key of Object.keys(values)){
+    const row=makeNode('label',msg(key)),select=makeNode('select');
+    select.name=key;
+    for(const [value, pair] of Object.entries(labels[key]))select.add(new Option(tr(pair),value));
+    select.value=values[key];
+    row.append(select);
+    $('fields').append(row);
+  }
+}
+function modal(id){
+  $('dialog-title').textContent=msg(id);
+  for(const panel of ['help','cards','settings'])$(panel).hidden=id!==panel;
+  if(id==='cards'){
+    $('cards').replaceChildren();
+    examples.forEach(([key,title,desc],i)=>{
+      const card=makeNode('button');
+      card.append(makeNode('b',String(i+1).padStart(2,'0')),tr(title),makeNode('p',tr(desc)));
+      card.addEventListener('click',()=>{$('dialog').close();useSample(key)});
+      $('cards').append(card);
+    });
+  }
+  if(id==='settings')fillSettings(options);
+  if(id==='help'){
+    $('help').replaceChildren();
+    for(const [title,body] of guide)$('help').append(makeNode('h3',tr(title)),makeNode('p',tr(body)));
+  }
+  $('dialog').showModal();
+  $('dialog').scrollTop=0;
+}
+$('close').onclick=()=>$('dialog').close();
+$('dialog').onclick=e=>{
+  if(e.target!==$('dialog'))return;
+  const rect=e.target.getBoundingClientRect();
+  if(e.clientX<rect.left||e.clientY<rect.top||e.clientX>rect.right||e.clientY>rect.bottom)e.target.close();
+};
+$('how').onclick=()=>modal('help');
+$('library').onclick=()=>modal('cards');
+$('tune').onclick=$('detected').onclick=()=>modal('settings');
+$('reset').onclick=()=>fillSettings(initial());
+$('apply').onclick=()=>{
+  $('fields').querySelectorAll('select').forEach(s=>options[s.name]=s.value);
+  $('dialog').close();
+  refresh();
+  if(editor.value.trim())show(true);
+};
+$('make').onclick=()=>show(true);
+document.querySelectorAll('[data-sample]').forEach(button=>button.onclick=()=>useSample(button.dataset.sample));
+editor.oninput=()=>{
+  active=null;
+  hide();
+  refresh();
+};
+editor.addEventListener('keydown',event=>{
+  if((event.metaKey||event.ctrlKey)&&event.key==='Enter'&&!event.isComposing){
+    event.preventDefault();
+    show(true);
+  }
+});
+$('language').onclick=()=>{
+  lang=lang==='en'?'zh':'en';
+  if(active)editor.value=tr(samples.get(active)[2]);
+  localize();
+  if(!result.hidden)show();
+};
+$('clear').onclick=()=>{
+  remember();
+  active=null;
+  editor.value='';
+  hide();refresh();
+  editor.focus();
+};
+$('restore').onclick=()=>{
+  if(!previous)return;
+  const restore=previous;
+  previous=active?null:{text:editor.value,options:{...options},shown:!result.hidden};
+  if(!previous?.text)previous=null;
+  active=null;
+  editor.value=restore.text;
+  options=restore.options;
+  refresh();
+  if(restore.shown)show(true);
+  else {hide();editor.focus()}
+};
+$('back').onclick=()=>{
+  hide();editor.focus();
+};
+for(const v of ['full','short'])$(v).onclick=()=>{variant=v;show()};
+$('save').onclick=()=>{
+  if(!current)return;
+  const url=URL.createObjectURL(new Blob([current+'\n'],{type:'text/plain;charset=utf-8'}));
+  const a=makeNode('a');
+  a.href=url;a.download='MeshBrief-'+lang+'.txt';
+  document.body.append(a);
+  a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),2500);
+};
+$('copy').onclick=async()=>{
+  if(!current)return;
+  const text=current;
+  let success=false;
+  try{await navigator.clipboard.writeText(text);success=true}catch{}
+  if(text!==current)return;
+  if(!success){
+    const area=makeNode('textarea');
+    area.value=text;
+    area.readOnly=true;
+    area.className='sr';
+    document.body.append(area);
+    area.select();
+    try{success=document.execCommand('copy')}catch{}
+    area.remove();
+  }
+  if(success){
+    $('copy').querySelector('use').setAttribute('href','#check');
+    $('copy').querySelector('span').textContent=msg('copied');
+    $('status').textContent=msg('copied');
+    clearTimeout(feedback);
+    feedback=setTimeout(clearFeedback,2100);
+  } else{
+    const range=document.createRange();
+    range.selectNodeContents(preview);
+    getSelection().removeAllRanges();
+    getSelection().addRange(range);
+    $('copy-note').textContent=msg('manual');
+    $('copy-note').hidden=false;
+  }
+};
+function spreadLens(value){
+  const ratio=Number(value)/100;
+  $('spread').value=value;
+  $('spread').style.setProperty('--v',value+'%');
+  document.querySelectorAll('#art [data-pos]').forEach(part=>{
+    const [outer,inner]=part.dataset.pos.split(',').map(Number);
+    part.setAttribute('transform','translate('+(inner+(outer-inner)*ratio)+' 0)');
+  });
+  document.querySelector('#art .leaders').style.opacity=String(Math.max(0,(ratio-.85)/.15));
+}
+$('spread').oninput=e=>spreadLens(e.target.value);
+$('gather').onclick=()=>spreadLens(0);
+$('separate').onclick=()=>spreadLens(100);
+localize();
+refresh();
+const preset=params.get('example');
+if(samples.has(preset)) useSample(preset,false);
+})();</script>
+</body>
+</html>

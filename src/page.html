@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f6f8fb">
+<title>MeshBrief · 把一句话变成 3D 建模提示词</title>
+<meta name="description" content="把你的想法整理成可复制的三维建模、精修、材质和拆解提示词。Turn everyday language into a precise 3D modeling prompt. Local, bilingual, offline.">
+<meta property="og:title" content="MeshBrief · 3D 建模提示词生成器">
+<meta property="og:description" content="Describe a model in your own words. Get a structured 3D modeling prompt. 中文 / English · 完全本地运行">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%%ICON%%">
+<style>%%CSS%%</style>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+<symbol id="up" viewBox="0 0 24 24"><path d="m5 19 14-14M6 5h13v13"/></symbol>
+<symbol id="sliders" viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></symbol>
+<symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+<symbol id="duplicate" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+<symbol id="translate" viewBox="0 0 24 24"><path d="M2 5h12M8 2v3m3 0c-.6 5-3.6 9-8 11m1-8c1 3 3 5 6 7m2 6L17 9l5 12m-8-4h6"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+</defs></svg>
+<header class="shell top">
+  <div class="brand">%%MARK%%<span>MeshBrief</span></div>
+  <nav>
+    <button id="how" data-k="help"></button>
+    <a href="https://github.com/zhangmuyan07-beep/meshbrief" target="_blank" rel="noopener noreferrer" class="repo">GitHub <svg><use href="#up"/></svg></a>
+    <button id="language"><svg><use href="#translate"/></svg><span data-k="lang"></span></button>
+  </nav>
+</header>
+<main class="shell">
+ <section class="start" aria-labelledby="headline">
+   <h1 id="headline"><span data-k="h1"></span><span data-k="h2"></span></h1>
+   <p class="intro" data-k="subtitle"></p>
+   <div id="editor">
+    <label class="sr" for="request" data-k="question"></label>
+    <textarea id="request" maxlength="5000" rows="5" dir="auto" spellcheck="false"></textarea>
+    <button id="clear" class="square" hidden><svg><use href="#x"/></svg></button>
+    <div class="controls">
+      <button id="tune" class="sub"><svg><use href="#sliders"/></svg><span data-k="options"></span><i id="count" hidden></i></button>
+      <button id="make" class="primary"><span data-k="generate"></span><svg><use href="#arrow"/></svg></button>
+    </div>
+   </div>
+   <p id="warning" role="alert" hidden></p>
+   <div id="quick"><span data-k="try"></span>
+      <button data-sample="hamlet"></button>
+      <button data-sample="beacon"></button>
+      <button id="library"><svg><use href="#grid"/></svg><span data-k="all"></span></button>
+   </div>
+   <button id="restore" hidden data-k="restore"></button>
+ </section>
+ <div class="stage" id="viewer">
+   <section id="diagram" class="panel">
+    <div class="figure-head">
+     <div><small>FIG. 01 &nbsp;/&nbsp; OPTICS</small><h2 data-k="lens"></h2></div>
+     <button class="example" data-sample="aperture"><span data-k="use"></span><svg><use href="#arrow"/></svg></button>
+    </div>
+    <div id="art">%%ART%%</div>
+    <div class="figure-foot"><button id="gather" data-k="closed"></button><input id="spread" type="range" min="0" max="100" value="100"><button id="separate" data-k="open"></button></div>
+   </section>
+   <section id="result" class="panel" aria-labelledby="rt" hidden>
+    <div class="result-top">
+      <h2 id="rt" tabindex="-1" data-k="result"></h2>
+      <div class="seg"><button id="short" data-k="short"></button><button id="full" data-k="full"></button></div>
+      <button class="square" id="back"><svg><use href="#x"/></svg></button>
+    </div>
+    <button id="detected" class="sub"><span id="tags"></span><svg><use href="#sliders"/></svg></button>
+    <div id="preview" role="region" tabindex="0" aria-labelledby="rt"></div>
+    <div id="actions">
+      <button class="sub" id="save"><svg><use href="#down"/></svg><span data-k="txt"></span></button>
+      <button id="copy" class="primary"><svg><use href="#duplicate"/></svg><span data-k="copy"></span></button>
+    </div>
+    <small id="copy-note" role="status" hidden></small>
+   </section>
+ </div>
+</main>
+<footer class="shell">
+ <span><svg><use href="#lock"/></svg><span data-k="privacy"></span></span>
+ <a id="offline" href="https://github.com/zhangmuyan07-beep/meshbrief/releases/latest/download/MeshBrief.html"><svg><use href="#down"/></svg><span data-k="offline"></span></a>
+</footer>
+<dialog id="dialog" aria-labelledby="dialog-title">
+ <div class="dialog-title"><h2 id="dialog-title"></h2><button class="square" id="close"><svg><use href="#x"/></svg></button></div>
+ <div id="settings" hidden><p data-k="tip"></p><div id="fields"></div>
+   <div class="buttons"><button class="sub" id="reset" data-k="reset"></button><button class="primary" id="apply" data-k="apply"></button></div>
+ </div>
+ <div id="cards" hidden></div>
+ <div id="help" hidden></div>
+</dialog>
+<div class="sr" id="status" aria-live="polite"></div>
+<noscript>请启用 JavaScript 以在本地生成提示词。Enable JavaScript to create prompts on your device.</noscript>
+<script>%%JS%%</script>
+</body>
+</html>
