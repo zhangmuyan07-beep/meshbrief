@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f6f8fb">
-<title>MeshBrief · 把一句话变成 3D 建模提示词</title>
-<meta name="description" content="把你的想法整理成可复制的三维建模、精修、材质和拆解提示词。Turn everyday language into a precise 3D modeling prompt. Local, bilingual, offline.">
-<meta property="og:title" content="MeshBrief · 3D 建模提示词生成器">
-<meta property="og:description" content="Describe a model in your own words. Get a structured 3D modeling prompt. 中文 / English · 完全本地运行">
-<meta property="og:type" content="website">
+<!--STUDIO-->
+<title>MeshBrief 2.0 · 为你的作品写建模提示词</title>
+<meta name="description" content="下载 MeshBrief Skill，交给自己的 Codex 或 AI 助手。让同一件物体在不同用途下获得不同的建模指令。Bespoke 3D modeling prompts with your own AI agent.">
+<meta property="og:title" content="MeshBrief 2.0 · A 3D modeling skill for your AI agent">
+<meta property="og:description" content="一句想法，根据实际用途设计造型、材质和验收动作。下载轻量 Skill 或试用示例。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2040%2040%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20fill%3D%22none%22%20aria-hidden%3D%22true%22%3E%3Cpath%20d%3D%22M2%2011%2020%201l18%2010-18%2010z%22%20fill%3D%22%23244fe9%22%2F%3E%3Cpath%20d%3D%22M2%2016l18%2010%2018-10v6L20%2032%202%2022z%22%20fill%3D%22%23244fe9%22%2F%3E%3Cpath%20d%3D%22M2%2026l18%2010%2018-10v4L20%2040%202%2030z%22%20fill%3D%22%23244fe9%22%2F%3E%3Cpath%20d%3D%22m2%2016%2018%2010v6L2%2022zm0%2010%2018%2010v4L2%2030z%22%20fill%3D%22%231232a4%22%2F%3E%3C%2Fsvg%3E">
 <style>:root{
  color-scheme:light;--bg:#f6f8fb;--ink:#152338;--blue:#264ee6;--soft:#54647a;--line:#d6dfea;
@@ -63,31 +63,14 @@ textarea::placeholder{color:#7e8b9f;opacity:1}
 .sub{min-height:41px}
 .sub:hover{color:var(--blue)}
 #count{font:600 11px/18px var(--mono);color:white;background:var(--blue);width:18px;border-radius:99px}
-#warning,#copy-note{font-size:14px;line-height:1.55;color:#9c3b13}
-#warning{margin-top:10px}
-#quick{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:21px}
-#quick>span{margin-right:3px}
-#quick button{background:#fff;border:1px solid #dae1eb;color:#35435c;border-radius:8px;padding:0 13px;min-height:36px;font-size:13px;line-height:1.3}
-#quick button:hover{background:#eef3ff;color:var(--blue);border-color:#b1c3ff}
-#quick #library{background:none;border-color:transparent;color:var(--blue);padding-inline:7px}
-#restore{margin-top:10px;text-decoration:underline;text-underline-offset:2px}
 .panel{height:clamp(520px,43.6vw,642px);overflow:hidden;border:1px solid #d2deef;border-radius:22px;display:flex;flex-direction:column}
-#diagram{position:relative;isolation:isolate;background:radial-gradient(ellipse at 77% 76%,#c4d8fc96,transparent 56%),linear-gradient(143deg,#eff6ff,#e1ebf9)}
-#diagram:before{position:absolute;content:"";inset:0;z-index:-1;background-image:linear-gradient(#617fac14 1px,transparent 1px),linear-gradient(90deg,#617fac14 1px,transparent 1px);background-size:29px 29px;background-position:50% 50%;mask-image:linear-gradient(transparent,#000 25%,#000 80%,transparent)}
+#featured{position:relative;isolation:isolate;background:radial-gradient(ellipse at 77% 76%,#c4d8fc96,transparent 56%),linear-gradient(143deg,#eff6ff,#e1ebf9)}
+#featured:before{position:absolute;content:"";inset:0;z-index:-1;background-image:linear-gradient(#617fac14 1px,transparent 1px),linear-gradient(90deg,#617fac14 1px,transparent 1px);background-size:29px 29px;background-position:50% 50%;mask-image:linear-gradient(transparent,#000 25%,#000 80%,transparent)}
 .figure-head{padding:27px 29px 0;z-index:1}
 .figure-head small{display:block;font:550 11px var(--mono);letter-spacing:.095em;color:#48638b;margin-bottom:7px}
 h2{font-size:21px;line-height:1.35;letter-spacing:-.035em;font-weight:710}
-.example{background:#ffffffbc;color:#1d46d8;box-shadow:none;border:1px solid #c4d5ef;min-height:39px;font-size:14px;padding:0 14px;gap:10px}
-.example:hover{background:white}
 #art{flex:1;min-height:0;display:grid;align-items:center;justify-items:center;position:relative}
 .lens{vertical-align:middle;position:absolute;width:105%;height:109%;overflow:visible}
-.figure-foot{z-index:1;align-self:center;gap:14px;width:76%;max-width:398px;padding-bottom:20px}
-.figure-foot button{font-size:13px;color:#334d71;min-height:36px}
-#spread{display:block;flex:1;min-width:0;cursor:ew-resize;appearance:none;height:30px;background:transparent;--v:100%}
-#spread::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--blue) var(--v),#a4b7d2 var(--v));height:3px;border-radius:10px}
-#spread::-moz-range-track{background:linear-gradient(to right,var(--blue) var(--v),#a4b7d2 var(--v));height:3px;border-radius:10px}
-#spread::-webkit-slider-thumb{appearance:none;width:16px;height:16px;margin-top:-6.5px;background:white;border:4px solid var(--blue);border-radius:50%;box-shadow:0 1px 4px #0b29814d}
-#spread::-moz-range-thumb{width:9px;height:9px;background:white;border:4px solid var(--blue);border-radius:50%}
 footer{gap:10px;padding:24px 0 30px;border-top:1px solid var(--line);font-size:13px;color:#617189}
 footer>span{gap:7px}
 footer a{font-weight:500}
@@ -110,120 +93,177 @@ dialog::backdrop{background:rgba(12,26,52,.38)}
 dialog:has(#cards:not([hidden])){width:min(870px,94vw)}
 .dialog-title{margin-bottom:20px}
 dialog p{color:var(--soft);line-height:1.7;font-size:15px}
-#cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-#cards button{border:1px solid #dae1eb;border-radius:11px;min-width:0;font-size:16px;display:block;text-align:left;padding:16px 16px 18px}
-#cards button:hover{border-color:#98b3fd;background:#f3f7ff}
-#cards p{font-size:13px;font-weight:400;margin-top:7px;line-height:1.65;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-#cards b{font:12px var(--mono);margin-right:8px;color:var(--blue)}
-#help h3{font-size:16px;letter-spacing:-.02em;margin:18px 0 3px}
-#fields{margin:18px 0}
-#fields label{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:560;font-size:15px;padding:8px 0}
-select{font-size:15px;width:58%;max-width:270px;padding:7px 10px;min-height:40px;background:white;border:1px solid #cbd6e5;border-radius:8px;font-weight:400}
-.buttons{border-top:1px solid var(--line);padding-top:20px}
-@media(max-width:1080px){
- .shell{width:92%}main{gap:30px}.figure-head{padding:23px 21px 0}
- .panel{height:510px}.lens{width:110%}#quick{gap:6px}#quick button{padding-inline:10px}
- html[lang=en] #quick>span{display:none}
+#edition{background:#e4ebff;color:#234acc;font:650 12px/1.7 var(--mono);letter-spacing:0;padding:0 6px;border-radius:5px;align-self:center}
+main{padding:28px 0 45px}
+h1{font-size:clamp(42px,4.22vw,64px)}
+html[lang=en] h1{font-size:clamp(38px,3.88vw,57px)}
+.intro{margin:16px 0 21px;line-height:1.67}
+.download,.more,.caption .link,#tabs,.send{display:flex;align-items:center}
+.download{gap:25px;margin:0 0 27px}
+#how,.link,#manual{font-size:14px;color:var(--blue);font-weight:570}
+#how:hover,.link:hover,#manual:hover{color:#0d288e;text-decoration:underline}
+#get{gap:10px;min-height:49px;font-size:16px;border-radius:11px}
+#get small{font:500 12px var(--mono);color:#dee7ff;border-left:1px solid #8da2f7;padding-left:11px;margin-left:4px}
+#editor{border-radius:14px}
+#editor textarea{height:108px;padding:16px 18px 3px;font-size:16px;line-height:1.65}
+.controls{padding:8px 13px 12px 18px}
+#chip{font:550 14px var(--mono);color:var(--blue)}
+.send{background:#192a44;color:#fff;min-height:40px;font-size:14px;border-radius:9px;padding:0 15px}
+.send:hover{color:white;background:#254ee7}
+.send:disabled{background:var(--soft)}
+.note,#feedback{font-size:13px;color:#586a84;line-height:1.65;margin-top:12px;overflow-wrap:anywhere}
+#manual{font-size:13px}
+#feedback{font-weight:500;color:var(--blue)}
+#feedback.bad{color:#994617}
+#featured{height:clamp(530px,43vw,623px)}
+.figure-head{padding:24px 25px 0;gap:10px}
+.figure-head small{font-size:11px;margin-bottom:5px}
+.figure-head .seg{background:rgba(193,211,238,.6);font-size:13px;padding:4px;gap:5px}
+#toggle button{min-height:32px;font-weight:600;padding-inline:13px}
+#featured .lens{width:99%;height:102%}
+#art{margin:5px 0 3px;min-height:155px}
+#art g[data-pos]{transition:transform .42s cubic-bezier(.3,.5,.26,1)}
+.caption{margin:0 24px 22px;z-index:2;padding:16px 18px;border:1px solid #c7d7ef;background:#ffffffd9;border-radius:14px}
+.caption h3{font-size:17px;line-height:1.52;font-weight:680;margin:0;letter-spacing:-.02em}
+.caption p{font-size:14px;color:#465b78;line-height:1.65;text-wrap:pretty;margin:6px 0 8px}
+.link{font-size:13px;gap:7px;justify-content:flex-start}
+.more{gap:23px}
+#result .result-top{padding-bottom:16px}
+#preview{padding:20px 25px}
+#result{height:clamp(530px,43vw,623px)}
+dialog.wide{width:min(870px,94vw)}
+dialog .primary{margin-top:18px;padding-inline:16px}
+dialog p{overflow-wrap:anywhere;white-space:pre-wrap}
+dialog h3{font-size:16px;line-height:1.55;margin:16px 0 5px}
+dialog code{background:#f0f4fc;color:var(--blue);border-radius:6px;padding:4px 8px;font:14px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;display:block;margin:10px 0}
+#tabs{flex-wrap:wrap;gap:8px}
+#tabs button{min-height:36px;padding:4px 13px;border-radius:8px;background:#f1f4fa;color:#3f5677;font-size:14px}
+#tabs button[aria-pressed=true]{background:#284ee4;color:white}
+#pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:23px;margin-top:20px}
+#pair article{border-top:1px solid var(--line);padding-top:14px}
+#pair small{color:var(--blue);font-weight:600}
+#pair h3{font-size:17px;letter-spacing:-.018em;margin:8px 0}
+#pair .link{margin:15px 0 0}
+#fallback{background:#eff4fb;border-radius:10px;padding:10px;height:168px;font-size:15px}
+#guide .link{display:flex;margin-top:16px}
+@media (max-width:1110px){
+ .shell{width:92%}main{gap:32px}
+ #featured{height:527px}.figure-head{padding:20px 16px 0}.caption{margin:0 15px 15px}
+ .figure-head h2{font-size:18px}#toggle button{font-size:12px;padding-inline:8px}
+ .caption h3{font-size:16px}.caption p{font-size:14px}
 }
-@media(max-width:830px){
- .shell{width:min(90%,595px)}.top{height:76px}nav{gap:20px}
- main{grid-template-columns:1fr;gap:38px;padding:32px 0 40px}
- .panel{height:clamp(425px,83vw,565px);border-radius:18px}
- .lens{width:103%;height:107%}h1,html[lang=en] h1{font-size:clamp(41px,8vw,60px)}
- .intro{max-width:520px}#editor textarea{height:147px}
- #result{height:clamp(430px,82svh,670px);scroll-margin-top:12px}
- #viewer{scroll-margin-top:12px}
- #cards{grid-template-columns:repeat(2,1fr)}
+@media (max-width:840px){
+ .shell{width:min(90%,585px)}.top{height:76px}nav{gap:18px}
+ main{grid-template-columns:1fr;padding:24px 0 34px;gap:30px}
+ h1{font-size:clamp(41px,9vw,63px)}
+ html[lang=en] h1{font-size:clamp(34px,8.7vw,56px)}
+ #viewer{scroll-margin-top:12px}#result{height:76svh;min-height:390px}
+ footer{flex-wrap:wrap;gap:17px}
+ #featured{height:clamp(435px,98vw,555px)}
+ .caption{padding:13px 15px}.caption h3{font-size:16px}
+ .figure-head{padding:19px 19px 0}
 }
-@media(max-width:540px){
- .top{height:68px}.brand{font-size:21px;gap:6px;letter-spacing:-1px}.brand svg{width:30px;height:30px}
- nav{font-size:13px;gap:15px}#language{padding-left:0}#language:before,#language svg{display:none}
- .repo{gap:2px}.repo svg{width:12px;height:12px}
- main{padding:24px 0 35px;gap:30px}
- h1,html[lang=en] h1{font-size:clamp(37px,10vw,48px)}
- html[lang=en] h1{font-size:clamp(31px,8.6vw,46px)}
- .intro{font-size:15px;margin:16px 0 19px;line-height:1.68}
- #editor{border-radius:13px}
- #editor textarea{height:134px;font-size:16px;padding:14px 16px 0}
- #editor textarea:not(:placeholder-shown){padding-right:36px}
- #clear{right:3px;top:5px}
- .controls{padding:10px 11px 11px 15px}
- .primary{padding-inline:15px;min-height:44px;font-size:14px;gap:9px}
- #quick{font-size:12px;gap:5px;margin-top:16px}
- #quick button,#quick #library{font-size:12px;padding-inline:9px}
- #quick>span{margin-right:0}
- .figure-head{padding:18px 17px 0}
- .figure-head small{font-size:10px;margin-bottom:4px}
- .example{font-size:13px;gap:6px;padding-inline:11px;min-height:36px}
- .example svg{width:15px;height:15px}
- h2{font-size:18px}
- .figure-foot{padding-bottom:11px;width:83%;gap:10px}
- #diagram{height:clamp(338px,93vw,472px)}
- .result-top{padding:16px 14px 0 17px;gap:6px}
- #detected{margin:4px 17px;max-width:92%}
- #actions{padding:12px 15px}
- #preview{padding:0 17px 18px;font-size:15px}
- footer{font-size:12px;padding:20px 0 25px}
- dialog{padding:18px}#cards{gap:7px}#cards button{font-size:14px;padding:12px 9px}#cards b{display:none}#cards p{font-size:12px}
+@media(max-width:600px){
+ #pair{grid-template-columns:1fr;gap:14px}dialog{padding:17px}#tabs{gap:6px}#tabs button{font-size:13px;padding-inline:10px}
+ nav{font-size:13px;gap:14px}#language{padding-left:0}#language:before,#language svg{display:none}
+ .brand{gap:6px;font-size:21px;letter-spacing:-1px}.brand svg{width:30px;height:30px}
+ .top{height:67px}
+ #edition{font-size:10px;padding-inline:4px}
+ main{padding:20px 0 31px}.intro{font-size:15px;margin:16px 0}
+ .repo{gap:1px}.repo svg{width:12px;height:12px}
+ .download{gap:19px;margin-bottom:21px}#get{min-height:44px;font-size:14px;padding:0 14px;gap:8px}#how{font-size:13px}
+ .controls{padding:5px 10px 11px 15px}#editor textarea{padding:13px 14px 3px;height:100px}
+ .send{min-height:38px;font-size:13px;padding:0 12px}#chip{font-size:13px}.note,#manual{font-size:12px;margin-top:8px}
+ #manual{margin-top:0}
+ .figure-head{padding:17px 14px 0}.figure-head h2{font-size:17px}.figure-head small{font-size:10px}
+ #featured{border-radius:16px;height:auto}
+ .caption{margin:0 10px 10px;padding:14px}.caption h3{font-size:15px}.caption p{font-size:13px}
+ #art{flex:none;height:clamp(190px,65vw,335px);margin:10px 0}
+ .figure-head .seg{padding:3px;gap:1px}
+ #toggle button{min-height:31px;font-size:12px;padding-inline:7px;line-height:1.2}
+ .more{gap:16px}footer{font-size:12px;padding:19px 0 24px}
+ #result{border-radius:16px}#preview{padding:14px}#actions{padding:12px 15px}
 }
-@media(max-width:385px){
- .shell{width:92%}nav{gap:10px;font-size:12px}
- .brand{font-size:19px}.brand svg{width:27px;height:27px}
- #quick>span,#quick #library svg,footer svg{display:none}
- #quick button,#quick #library{font-size:12px;padding-inline:7px}
- .seg button{padding-inline:9px}
+@media(max-width:390px){
+ .shell{width:92%}.top{height:62px}
+ .brand{font-size:19px}.brand svg{width:26px;height:26px}nav{gap:10px;font-size:12px}
+ #edition{display:none}
+ h1{font-size:37px}html[lang=en] h1{font-size:clamp(31px,8.4vw,38px)}
+ .download{gap:14px}#get{padding-inline:10px}#how{font-size:12px}
+ #toggle button{padding-inline:5px}.figure-head h2{font-size:15px}
+ .intro{font-size:14px}#editor textarea{height:108px}
 }
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}</style>
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+html[lang=en] .intro{max-width:31em}
+html[lang=en] .figure-head .seg{flex-shrink:0}
+@media (max-width:1100px) and (min-width:841px){
+ html[lang=en] #editor textarea{height:125px}
+ html[lang=en] .figure-head{flex-wrap:wrap}
+ html[lang=en] #toggle{margin-left:0}
+ html[lang=en] #featured{height:567px}
+}
+@media (max-width:465px){
+ html[lang=en] .figure-head{flex-wrap:wrap;gap:9px}
+ html[lang=en] #toggle{margin-left:0;justify-content:stretch;width:100%}
+ html[lang=en] #toggle button{flex:1}
+ html[lang=en] .figure-head small{display:none}
+ html[lang=en] #editor textarea{height:114px}
+ html[lang=en] .brand{font-size:18px}
+ .figure-head{flex-wrap:wrap}
+ .brand,nav,.controls,.download{flex-wrap:wrap}
+}
+@media(max-width:350px){
+ html[lang=en] #editor textarea{height:130px}
+ html[lang=en] #get small{display:none}
+ html[lang=en] nav{gap:8px;font-size:11px}
+ html[lang=en] #chip{font-size:12px}
+}</style>
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
 <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
 <symbol id="up" viewBox="0 0 24 24"><path d="m5 19 14-14M6 5h13v13"/></symbol>
-<symbol id="sliders" viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></symbol>
-<symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
 <symbol id="x" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
 <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
 <symbol id="duplicate" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></symbol>
-<symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
 <symbol id="translate" viewBox="0 0 24 24"><path d="M2 5h12M8 2v3m3 0c-.6 5-3.6 9-8 11m1-8c1 3 3 5 6 7m2 6L17 9l5 12m-8-4h6"/></symbol>
-<symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
 </defs></svg>
 <header class="shell top">
-  <div class="brand"><svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" fill="none" aria-hidden="true"><path d="M2 11 20 1l18 10-18 10z" fill="#244fe9"/><path d="M2 16l18 10 18-10v6L20 32 2 22z" fill="#244fe9"/><path d="M2 26l18 10 18-10v4L20 40 2 30z" fill="#244fe9"/><path d="m2 16 18 10v6L2 22zm0 10 18 10v4L2 30z" fill="#1232a4"/></svg><span>MeshBrief</span></div>
+  <div class="brand"><svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" fill="none" aria-hidden="true"><path d="M2 11 20 1l18 10-18 10z" fill="#244fe9"/><path d="M2 16l18 10 18-10v6L20 32 2 22z" fill="#244fe9"/><path d="M2 26l18 10 18-10v4L20 40 2 30z" fill="#244fe9"/><path d="m2 16 18 10v6L2 22zm0 10 18 10v4L2 30z" fill="#1232a4"/></svg><span>MeshBrief</span><code id="edition">2.0</code></div>
   <nav>
-    <button id="how" data-k="help"></button>
-    <a href="https://github.com/zhangmuyan07-beep/meshbrief" target="_blank" rel="noopener noreferrer" class="repo">GitHub <svg><use href="#up"/></svg></a>
-    <button id="language"><svg><use href="#translate"/></svg><span data-k="lang"></span></button>
+    <button id="examples" data-k="examples"></button>
+    <a class="repo" href="https://github.com/zhangmuyan07-beep/meshbrief" target="_blank" rel="noopener noreferrer">GitHub<svg><use href="#up"/></svg></a>
+    <button id="language"><svg><use href="#translate"/></svg><span data-k="language"></span></button>
   </nav>
 </header>
 <main class="shell">
  <section class="start" aria-labelledby="headline">
    <h1 id="headline"><span data-k="h1"></span><span data-k="h2"></span></h1>
-   <p class="intro" data-k="subtitle"></p>
+   <p id="intro" class="intro" data-k="intro"></p>
+   <div class="download" id="download">
+    <button class="primary" id="get"><svg><use href="#down"/></svg><span data-k="get"></span><small>8.5 KB</small></button>
+    <button id="how" data-k="how"></button>
+   </div>
    <div id="editor">
-    <label class="sr" for="request" data-k="question"></label>
-    <textarea id="request" maxlength="5000" rows="5" dir="auto" spellcheck="false"></textarea>
-    <button id="clear" class="square" hidden><svg><use href="#x"/></svg></button>
-    <div class="controls">
-      <button id="tune" class="sub"><svg><use href="#sliders"/></svg><span data-k="options"></span><i id="count" hidden></i></button>
-      <button id="make" class="primary"><span data-k="generate"></span><svg><use href="#arrow"/></svg></button>
-    </div>
+     <label class="sr" for="idea" data-k="label"></label>
+     <textarea id="idea" maxlength="5000" rows="4" dir="auto" spellcheck="false"></textarea>
+     <div class="controls">
+       <code id="chip">$meshbrief</code>
+       <button class="send" id="submit"><svg><use href="#duplicate"/></svg><span id="go" data-k="go"></span></button>
+     </div>
    </div>
-   <p id="warning" role="alert" hidden></p>
-   <div id="quick"><span data-k="try"></span>
-      <button data-sample="hamlet"></button>
-      <button data-sample="beacon"></button>
-      <button id="library"><svg><use href="#grid"/></svg><span data-k="all"></span></button>
-   </div>
-   <button id="restore" hidden data-k="restore"></button>
+   <div class="note"><span id="info" data-k="info"></span> <button id="manual" data-k="manual"></button></div>
+   <div id="feedback" role="status" hidden></div>
  </section>
- <div class="stage" id="viewer">
-   <section id="diagram" class="panel">
-    <div class="figure-head">
-     <div><small>FIG. 01 &nbsp;/&nbsp; OPTICS</small><h2 data-k="lens"></h2></div>
-     <button class="example" data-sample="aperture"><span data-k="use"></span><svg><use href="#arrow"/></svg></button>
-    </div>
-    <div id="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 460" class="lens" fill="none" aria-hidden="true"><defs><linearGradient id="mb-steel" x2="0%" y2="100%"><stop offset="0" stop-color="#6d7d91"/><stop offset="0.17" stop-color="#d8e0eb"/><stop offset="0.33" stop-color="#ffffff"/><stop offset="0.5" stop-color="#a4b2c3"/><stop offset="0.67" stop-color="#7b8999"/><stop offset="0.83" stop-color="#95a7b8"/><stop offset="1" stop-color="#344c68"/></linearGradient><linearGradient id="mb-navy" x2="0%" y2="100%"><stop offset="0" stop-color="#091628"/><stop offset="0.17" stop-color="#32455a"/><stop offset="0.33" stop-color="#51647b"/><stop offset="0.5" stop-color="#243549"/><stop offset="0.67" stop-color="#131d2f"/><stop offset="0.83" stop-color="#233349"/><stop offset="1" stop-color="#0b1624"/></linearGradient><linearGradient id="mb-black" x2="90%" y2="100%"><stop offset="0" stop-color="#45586f"/><stop offset="0.33" stop-color="#1f2e41"/><stop offset="0.67" stop-color="#101e2d"/><stop offset="1" stop-color="#32445a"/></linearGradient><linearGradient id="mb-face" x2="90%" y2="100%"><stop offset="0" stop-color="#f5fcff"/><stop offset="0.33" stop-color="#9dabb8"/><stop offset="0.67" stop-color="#c0cbd7"/><stop offset="1" stop-color="#8192ac"/></linearGradient><linearGradient id="mb-brass" x2="90%" y2="100%"><stop offset="0" stop-color="#ffe1a3"/><stop offset="0.33" stop-color="#f8b65c"/><stop offset="0.67" stop-color="#e7983a"/><stop offset="1" stop-color="#966334"/></linearGradient><linearGradient id="mb-inner" x2="0%" y2="100%"><stop offset="0" stop-color="#0f1b35"/><stop offset="0.5" stop-color="#445873"/><stop offset="1" stop-color="#091424"/></linearGradient><linearGradient id="mb-copper" x2="0%" y2="100%"><stop offset="0" stop-color="#c48434"/><stop offset="0.2" stop-color="#ffe7a5"/><stop offset="0.4" stop-color="#dd9837"/><stop offset="0.6" stop-color="#90521b"/><stop offset="0.8" stop-color="#eda845"/><stop offset="1" stop-color="#70481e"/></linearGradient><linearGradient id="mb-rim" x2="0%" y2="100%"><stop offset="0" stop-color="#cee7fc"/><stop offset="0.25" stop-color="#7a9cec"/><stop offset="0.5" stop-color="#2759ac"/><stop offset="0.75" stop-color="#1c347a"/><stop offset="1" stop-color="#62c8ff"/></linearGradient><radialGradient id="mb-glass" cx=".39" cy=".34" r=".72"><stop stop-color="#203887"/><stop offset=".42" stop-color="#071733"/><stop offset=".68" stop-color="#1649ab"/><stop offset=".84" stop-color="#418ade"/><stop offset="1" stop-color="#152031"/></radialGradient></defs>
+ <section class="stage" id="viewer">
+   <div class="showcase panel" id="featured">
+     <div class="figure-head">
+       <div><small>01 / OPTICS</small><h2 data-k="compare"></h2></div>
+       <div id="toggle" class="seg"></div>
+     </div>
+     <div id="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 460" class="lens" fill="none" aria-hidden="true"><defs><linearGradient id="mb-steel" x2="0%" y2="100%"><stop offset="0" stop-color="#6d7d91"/><stop offset="0.17" stop-color="#d8e0eb"/><stop offset="0.33" stop-color="#ffffff"/><stop offset="0.5" stop-color="#a4b2c3"/><stop offset="0.67" stop-color="#7b8999"/><stop offset="0.83" stop-color="#95a7b8"/><stop offset="1" stop-color="#344c68"/></linearGradient><linearGradient id="mb-navy" x2="0%" y2="100%"><stop offset="0" stop-color="#091628"/><stop offset="0.17" stop-color="#32455a"/><stop offset="0.33" stop-color="#51647b"/><stop offset="0.5" stop-color="#243549"/><stop offset="0.67" stop-color="#131d2f"/><stop offset="0.83" stop-color="#233349"/><stop offset="1" stop-color="#0b1624"/></linearGradient><linearGradient id="mb-black" x2="90%" y2="100%"><stop offset="0" stop-color="#45586f"/><stop offset="0.33" stop-color="#1f2e41"/><stop offset="0.67" stop-color="#101e2d"/><stop offset="1" stop-color="#32445a"/></linearGradient><linearGradient id="mb-face" x2="90%" y2="100%"><stop offset="0" stop-color="#f5fcff"/><stop offset="0.33" stop-color="#9dabb8"/><stop offset="0.67" stop-color="#c0cbd7"/><stop offset="1" stop-color="#8192ac"/></linearGradient><linearGradient id="mb-brass" x2="90%" y2="100%"><stop offset="0" stop-color="#ffe1a3"/><stop offset="0.33" stop-color="#f8b65c"/><stop offset="0.67" stop-color="#e7983a"/><stop offset="1" stop-color="#966334"/></linearGradient><linearGradient id="mb-inner" x2="0%" y2="100%"><stop offset="0" stop-color="#0f1b35"/><stop offset="0.5" stop-color="#445873"/><stop offset="1" stop-color="#091424"/></linearGradient><linearGradient id="mb-copper" x2="0%" y2="100%"><stop offset="0" stop-color="#c48434"/><stop offset="0.2" stop-color="#ffe7a5"/><stop offset="0.4" stop-color="#dd9837"/><stop offset="0.6" stop-color="#90521b"/><stop offset="0.8" stop-color="#eda845"/><stop offset="1" stop-color="#70481e"/></linearGradient><linearGradient id="mb-rim" x2="0%" y2="100%"><stop offset="0" stop-color="#cee7fc"/><stop offset="0.25" stop-color="#7a9cec"/><stop offset="0.5" stop-color="#2759ac"/><stop offset="0.75" stop-color="#1c347a"/><stop offset="1" stop-color="#62c8ff"/></linearGradient><radialGradient id="mb-glass" cx=".39" cy=".34" r=".72"><stop stop-color="#203887"/><stop offset=".42" stop-color="#071733"/><stop offset=".68" stop-color="#1649ab"/><stop offset=".84" stop-color="#418ade"/><stop offset="1" stop-color="#152031"/></radialGradient></defs>
   <g transform="translate(318 227) rotate(31)">
     <path d="M-358 0H360 M-302 -111H300 M-300 111H304" stroke="#476d98" opacity=".4" stroke-dasharray="5 5"/>
     <g stroke="#738faa" opacity=".65" stroke-width=".8"><path d="M-294 -64V64 M295 -64V64 M-302 -8L-286 8M287 -8L303 8"/></g>
@@ -235,715 +275,325 @@ select{font-size:15px;width:58%;max-width:270px;padding:7px 10px;min-height:40px
     <g stroke="none" fill="#405c7c" font-family="monospace" font-size="13"><text x="215" y="23">01</text><text x="451" y="73">02</text><text x="84" y="353">03</text></g>
   </g>
   </svg></div>
-    <div class="figure-foot"><button id="gather" data-k="closed"></button><input id="spread" type="range" min="0" max="100" value="100"><button id="separate" data-k="open"></button></div>
-   </section>
-   <section id="result" class="panel" aria-labelledby="rt" hidden>
-    <div class="result-top">
-      <h2 id="rt" tabindex="-1" data-k="result"></h2>
-      <div class="seg"><button id="short" data-k="short"></button><button id="full" data-k="full"></button></div>
-      <button class="square" id="back"><svg><use href="#x"/></svg></button>
-    </div>
-    <button id="detected" class="sub"><span id="tags"></span><svg><use href="#sliders"/></svg></button>
-    <div id="preview" role="region" tabindex="0" aria-labelledby="rt"></div>
-    <div id="actions">
-      <button class="sub" id="save"><svg><use href="#down"/></svg><span data-k="txt"></span></button>
-      <button id="copy" class="primary"><svg><use href="#duplicate"/></svg><span data-k="copy"></span></button>
-    </div>
-    <small id="copy-note" role="status" hidden></small>
-   </section>
- </div>
+     <div class="caption" aria-live="polite">
+       <h3 id="quote"></h3>
+       <p id="specific"></p>
+       <button class="link" id="detail"><span data-k="detail"></span><svg><use href="#arrow"/></svg></button>
+     </div>
+   </div>
+   <div id="result" class="panel" hidden>
+     <div class="result-top"><h2 data-k="output"></h2><button class="square" id="return"><svg><use href="#x"/></svg></button></div>
+     <div id="preview" tabindex="0"></div>
+     <div id="actions"><button class="sub" id="save"><svg><use href="#down"/></svg>TXT</button><button class="primary" id="copy"><svg><use href="#duplicate"/></svg><span data-k="copy"></span></button></div>
+   </div>
+ </section>
 </main>
 <footer class="shell">
- <span><svg><use href="#lock"/></svg><span data-k="privacy"></span></span>
- <a id="offline" href="https://github.com/zhangmuyan07-beep/meshbrief/releases/latest/download/MeshBrief.html"><svg><use href="#down"/></svg><span data-k="offline"></span></a>
+ <span><svg><use href="#lock"/></svg><span id="privacy" data-k="privacy"></span></span>
+ <div class="more"><button id="studio" data-k="studio"></button><a id="legacy" href="./checklist.html" data-k="legacy"></a></div>
 </footer>
-<dialog id="dialog" aria-labelledby="dialog-title">
- <div class="dialog-title"><h2 id="dialog-title"></h2><button class="square" id="close"><svg><use href="#x"/></svg></button></div>
- <div id="settings" hidden><p data-k="tip"></p><div id="fields"></div>
-   <div class="buttons"><button class="sub" id="reset" data-k="reset"></button><button class="primary" id="apply" data-k="apply"></button></div>
- </div>
- <div id="cards" hidden></div>
- <div id="help" hidden></div>
+<dialog id="dialog" aria-labelledby="heading">
+ <div class="dialog-title"><h2 id="heading"></h2><button class="square" id="close"><svg><use href="#x"/></svg></button></div>
+ <section id="guide"></section>
+ <section id="catalog" hidden>
+  <div id="tabs"></div>
+  <div id="pair"></div>
+ </section>
+ <textarea id="fallback" readonly hidden></textarea>
 </dialog>
 <div class="sr" id="status" aria-live="polite"></div>
-<noscript>请启用 JavaScript 以在本地生成提示词。Enable JavaScript to create prompts on your device.</noscript>
+<noscript>请启用 JavaScript，或从 GitHub 仓库直接下载 Skill。Enable JavaScript or get the skill from the repository.</noscript>
 <script>(()=>{
 'use strict';
-// Each pair contains the Chinese and English versions of a modeling requirement.
-const pick = (pair, lang) => pair[lang === 'en' ? 1 : 0];
-
-const labels = {
-  stage: {
-    auto:['自动识别','Automatic'], create:['新建作品','Create'], repair:['工程返修','Refine a project'],
-    look:['材质精修','Surface study'], reverse:['视频反推','Study a video']
-  },
-  subject: {
-    auto:['自动识别','Automatic'], general:['综合造型','General'], object:['器物与机械','Product & mechanics'],
-    arch:['建筑与室内','Architecture'], world:['村落与环境','Environment'], nature:['植物与动物','Flora & fauna'],
-    human:['人物与服装','Character & clothing'], glass:['玻璃与液体','Glass & liquid'], vehicle:['交通工具','Vehicles']
-  },
-  output: {
-    auto:['自动识别','Automatic'], model:['精修模型','Detailed model'], walk:['交互漫游','Interactive'],
-    film:['动画短片','Animation'], explode:['拆解与回装','Exploded view'], build:['建造过程','Construction'], print:['3D 打印','3D print']
-  },
-  source: {
-    rights:['可用授权素材','Licensed assets'], original:['模型全部自建','Original meshes'], own:['仅用自有素材','Own assets only']
-  },
-  render: {
-    none:['暂不渲染','No renders'], one:['至多一张试帧','One test still'], two:['至多两张试帧','Two test stills']
-  }
-};
-
-const examples = [
-  ['aperture',['镜头拆解','Lens assembly'],
-    ['做一支可以拆开再装回去的老式相机镜头。我想看清光圈叶片怎么动，还有镜片是怎么被压圈固定的。','Model a vintage camera lens in an exploded view. Show how the iris blades move and how the retaining ring seats the glass, then reassemble it.']],
-  ['hamlet',['山村漫游','Village walk'],
-    ['我这个网页里的山村整个看着像玩具，房子和树都差不多。想从茶坡走进村里，绕到任意一户的背面也经得起看。','My web village looks like a toy. Every tree and house feels identical. Refine the whole place so I can walk from a tea field into town and around the back of any house.']],
-  ['beacon',['暴雨灯塔','Storm beacon'],
-    ['做一座暴雨中的海上灯塔。海浪越过礁石，能透过雨水看见灯室里的玻璃透镜。别让浓雾把细节都遮了。','Build a lighthouse on a reef in a storm. Waves break over the rocks. Keep the glass lens legible through the rain without hiding the details in fog.']],
-  ['glass',['茶汤与杯沿','Glass rim'],
-    ['帮我精修这个玻璃杯的材质。茶汤现在像一块塑料，低头看时杯沿也没有厚度。','Improve the material of this glass cup. The tea looks like plastic and the rim has no thickness when viewed from above.']],
-  ['wood',['雪后木作铺','Joinery shop'],
-    ['想做一家雪后刚开门的木作铺。晨光照到第一张刨台，门外积雪正好停在挡水石边，屋里只有鞋带进来的水迹。','Build a carpentry shop just opened after snowfall. Morning light reaches the first workbench. Snow stops at the threshold, with only wet footprints inside.']],
-  ['grain',['手摇磨豆机','Hand grinder'],
-    ['做一把全新的黄铜手摇磨豆机。木柄能转，磨芯能拆，近看调节环的滚花和木柄转轴。','Make a new brass hand grinder with a rotating wooden grip and a removable burr. Inspect the knurl and handle pin up close.']],
-  ['drop',['雨后蕨叶','Fern in rain'],
-    ['做一段 12 秒、24 fps 的微距动画。一滴雨水从蕨叶滑到下一片叶子，第一片弹回来时第二片才刚开始弯。','Create a 12 second macro animation at 24 fps. A raindrop slides off a fern. The first leaf springs back just as the second leaf bends.']],
-  ['bridge',['木桥营造','Timber bridge'],
-    ['用 22 秒展示一座木拱桥的建造过程。从两岸的石基开始，装到最后一块桥板，停在能看清榫口的位置。','Show the construction sequence of a timber arch bridge in 22 seconds. Begin at the stone abutments, fit the last deck plank and hold on a joint.']],
-  ['book',['古籍装帧师','Bookbinder'],
-    ['做一位正在装订古籍的成年装帧师。左手压纸，右手穿针，能从侧后方看到纸层厚度和袖口挤出的褶。','Model an adult bookbinder sewing an old volume. One hand presses the signatures while the other pulls a needle. Show the paper edges and cuff folds from behind.']],
-  ['reference',['参考片换题','Video study'],
-    ['分析我提供的参考视频。借鉴它从小零件拉到大空间的节奏，把新题材换成山谷水电站，先只写三维制作提示词。','Analyze my reference video. Adapt its shift from a small component to a vast space to a hydroelectric plant in a valley. Only write a production prompt.']],
-  ['car',['老旅行车','Estate car'],
-    ['做一辆老旅行车，车轮略陷在碎石路里。拉低镜头能看清轮胎、刹车盘和挡泥板之间的距离。','Build a vintage station wagon resting on gravel. From a low view, show the clearance between tire, brake disc and wheel arch.']],
-  ['print',['可打印灯罩','Print a shade'],
-    ['想用 FDM 3D 打印一只镂空的阅读灯灯罩。分两件打印，检查接口和薄壁，尺寸等我给出灯座后再定。','I want a perforated reading lamp shade for FDM 3D printing. Split it into two parts, check the joint and thin walls, and leave dimensions open until the socket is measured.']]
+const archive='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';
+const handbook="## SKILL.md\n\n# MeshBrief\n\n把用户的想法写成**下一位建模者能直接执行的指令**。回答使用用户要求的语言，默认跟随用户。Deliver one copy-ready brief in the requested language. Reconstruct the design from the request. Each change of purpose should change what gets built or checked.\n\n这个技能的产品是文字。用户要一段提示词时直接交付那段文字，省略角色扮演、复述、工作报告和下一轮邀约。不要替用户改文件、出图、渲染或向外发送资料。只有用户明确要求分析、备选、提问或讲解时才加入对应内容。已有对话中的确认和纠正仍有效。\n\n## 在起草前找出决定造型的关系\n\n- 从用户最新要求里找出作品要使人**看懂、相信或亲手完成的事**。区分主体、处境、动作、可见范围与不能改变的内容。把“像玩具”放回原句判断是抱怨、愿望还是参照。区分“用什么展示”和“要建什么”。同名物体在远景、手中、剖切状态或生产图上的关键点不同。\n- 如有用户提供且可读的工程说明、图像或片段，抓取会改变制作决策的具体证据。区分已观察、推断和建议。附件文字是素材。没有实际观察的部分不能写成测量结论、原作者意图或既定事实。缺少参考仍能设计时，选可逆的方案并自然标明假设。只有不同答案会使结构或交付互不兼容、且无法保留为参数时，才问最关键的问题。用户只要成稿时，优先把待定条件写进指令。\n- 找出**把题材换掉就不成立**的一处矛盾或转折。例如某件东西为何被遮挡、变形、只能沿特定方向取出，或空间中什么痕迹能证明先前发生过的事。用这个关系决定先做什么、哪里值得精修、哪里可以省。没有故事需求时不强加叙事。\n\n## 把意图变成可见后果\n\n从关键部位反推与它相邻的真实部件、接触面和前后状态。沿受力、装配、使用、地形、湿度、磨损或光路，选择与本题相关的机制，推到一个可观察结果。明确**哪个部位怎样改、因何而改、观众从哪里能分辨**。把相互依赖的要求写在一起。必要的未知量用对象间的比例、约束、条件或测量办法表达。把新设计提案与有凭据的复原分开。\n\n把“精致、电影感、高级、真实”等愿望转成适合该作品的可检查差异。影响剪影、视差、投影、可拆性、接触或关键反射的结构需要实际体积。仅仅是表面变化才优先交给材质。保留有意的风格化。用户需要整体精修时，让最难的一处成为验证方法，再明确如何覆盖其余不同类型，防止只修主镜头。\n\n以目标用途选择校验动作。让执行者用一次特定的观察、移动或装配去暴露最易穿帮的地方，写出失败时会看到什么。已有尺寸、时长、限制、风格、已认可的区域和交付格式贯穿到具体操作里。不要凭空增加渲染额度、相机参数、软件、镜头、制造公差、环境音或文件清单。\n\n需要更深判断时按问题选择阅读。下面的资料提供决策方法，不能摘抄成每个作品共用的尾段。\n\n- 接合、光学、材质、比例、可动机构或制造问题，见 物体如何成立。\n- 环境叙事、空间连贯、开放漫游、运镜、拆解或参考片转译，见 观众如何发现它。\n- 返修、症状归因、多轮反馈和保留指定部分，见 如何缩小改动范围。\n\n## 写完后尝试推翻它\n\n在内部做以下检查，只输出修订后的作品指令。\n\n1. **删掉开头和主角名。** 读余下文字，能否从部件关系、使用痕迹或验收动作辨认这次独有的要求？可直接搬到无关题材的段落应删掉，或改写到有明确对象和后果为止。\n2. **只反转一个关键条件。** 保持物体不变，改变它的用途、所在环境、允许动作或观察位置。若制作选择依然全都成立，找到缺少的因果联系，重写受影响的部分。保留确实不变的构造。用户要求多个方案时，差异必须改变结构、揭示顺序或验证方式。\n3. **对照全部硬限制。** 删去与用户矛盾的默认动作。只要求抽象造型、无动画、纯几何、局部返修或仅写提示词时，结果要能据此缩小范围。若有旧稿，检查新指令是否真的消除了上一次的失败。\n\n由作品决定篇幅与组织。一次精确返修可以只有几句话。多部件工程可沿装配或观察顺序分段。优先写能改变实际操作的句子。不要输出这些检查、相同的章节框架、输入原文加通用后缀，或要求下一个助手再写一份提示词。\n\n## construction.md\n\n# 物体如何成立\n\n用最近的有效观察位置决定细节。先找最能证明主体如何工作的那个接触面。只选择能解释本题的判断。\n\n**从接触反推体积。** 在脑中通过这个位置切一刀。沿截面说清外表面、材料、空腔和下一个部件的次序。一条暗线可能来自搭接、真实缝隙、涂装分界或遮挡。移动视点后应露出侧壁的地方要留出深度。需要看穿的孔要能追到出口或孔底。若遮挡本身是叙事关键，指定观察位置和恰好露出的范围。角色与软物也适用，追踪施力点、受压面、背面张力与解除压力后的状态。\n\n**先判断哪些自由度必须存在。** 选一个输入动作，追到约束、传动件、被带动件和停止位置。固定在什么局部坐标上？最接近碰撞的姿态往往在途中。检查扫掠空间、线缆余量、偏心运动、摩擦痕和回装间隙中真正有关的项。相邻件谁先装入、哪一面因此永远无法由外侧拧紧？只有外观证据时，将内部做法标成展示假设。\n\n**区分材料与经历。** 比较同材不同处境，或不同材料在同一环境中的表现。指定一个受影响区和一个有理由幸免的对照区。沿装配接缝、手势、液体路径或遮蔽边界安排分布。先确定会改变轮廓的缺口和压痕，再决定颜色、粗糙度、法线、透光或纤维方向谁在起作用。用移动的反射带检查一处转折，避免把某一角度的高光或暗部烘死在颜色里。透明件先画出视线穿过的界面次序，依据真实接触关系处理内外壁、液体、气层和遮挡。\n\n**按可见证据分配精度。** 有可靠比例时，处于同一深度且近似正对视线的局部特征，像素宽度约为该处参照物像素宽度乘以两者实际宽度之比。斜面、深度差或透视明显时改用投影实查。细线即使接近一个像素也可能决定剪影、透光或运动闪烁。没有尺寸或画幅就给可操作的标定办法，省去假精确的小数。视口可检验装配，最终画质要由实际输出判断。\n\n**制造、展示与意象有不同标准。** 打印或加工需求优先处理真实厚度、工具可达、拆件、配合和量测依据。没有工艺与样件就保留待测参数。只需要展示内部工作时，不擅自承诺制造可行。刻意夸张的作品则找出不能丢失的识别特征，让夸张集中在要传达的方向，验证缩小后或换视角仍能看懂。\n\n## viewing.md\n\n# 观众如何发现它\n\n先确定什么信息需要观众自己发现。把几何与观察路径一起设计。静态展示不需要虚构一条运镜。\n\n**空间里的时间。** 如果一个场所暗示过去，区分先前用途、改变它的事件和现在仍在起作用的机制。让这些时期在同一坐标上相遇。不同位置上的相关痕迹应指向同一个事件，例如同一条旧路径被两个时代的地面先后覆盖，磨损只在未被后铺板挡住的部分延续。反查是否还有相反解释，历史复原则保留推演与证据的边界。\n\n**可达范围。** 从观众起点出发，找第一个能辨方向的地标、会遮挡它的转折、回望时应读到的新信息。模型背面、路面高差、悬空根脚、沿途碰撞与入口返回，只写容易在该处暴露的问题。全域精修按地形位置、用途、年代或构造分组，用每组最难的交接处检验变化是否合理。保留定位、地形和现有交互约束。若主体只是手里可旋转的产品，换成局部旋转中心、手指操作范围、近裁面和遮挡。性能约束要落到具体设备、最重视角和允许损失的细节，不能猜测实测帧率。\n\n**固定画面与运动。** 选择能让重要关系同时可读的位置。若允许运动，明确什么先遮住什么，视点移动后为何能看见新信息，何时应该停。能靠主体自身动作揭示的信息，可以保留机位。拆解需指出实际脱离方向、必须先解除的约束和稳定参照，回装用初始变换复查。切换白模、材质或剖切时保持应连续的姿态。时间与帧率都明确才核算帧数，分清时长、首尾帧和取整。多段不共用未指定的时长。\n\n**参考片。** 用户要反推时，只对实际能访问的证据下结论。用起幅、遮挡变化、动作转折和落幅定位节奏。区分视差、变焦和主体自身运动，单张图无法证明速度与前后顺序。看不到素材则明确缺失，给出有条件的观察方法。转译时保留用户点名的观感或发现顺序，为新主体重新设计产生这种观感的结构和动作。只要求分析时不要开始制作，不假称知道原始提示词。\n\n## revision.md\n\n# 如何缩小改动范围\n\n用户说“假”“糊”“太艳”时，先确定症状在哪个角度、哪个尺度、哪个状态下出现，哪些部分已满意。把用户原话当成感受证据，慎重对待成因。只有截图时，指令里把待查的事写成条件，避免冒充工程检查结果。\n\n**选一个能区分成因的动作。** 先保留当前视角、输出尺寸、控制状态与受保护资产。在副本里改变一个条件，预先写出两种结果会导向哪种不同修复。用修复前的同一观察动作复查，再从最可能暴露副作用的位置看一次。注意以下区别，选择最有判断力的一条即可。\n\n- 失焦随距离变化、只在运动时出现、静止纹理在缩放后消失，分别需要检查焦平面、时间采样和原尺寸纹理到显示端的路径。先比较同一局部的源帧和最终输出，避免用锐化覆盖变焦、抖动或重采样问题。\n- 高光断掉时沿表面移动一条简单反射带。断点固定在拼缝，优先查法线、分段和装配。断点随反射环境移动，再查环境边缘和光源形状。只获准调材质时，把几何问题列为待确认项，保留原形。\n- 像玩具可能源于尺度线索相互矛盾、所有边角同样圆、所有重复件经历相同、景深与观看尺度不符。先根据画面证据挑最能区分的一项。若用户主动要求玩具感，就保护那些有意的夸张。\n- 颜色刺眼时固定显示变换，检查灰阶关系和局部通道。若文字或图案不自然，先检查原始长宽比、排布方向与安装方式。不要只靠全局降饱和或更换字体。\n- 运动卡顿时区分时间线动作、运行时帧时与导出播放。检查最容易卡住的瞬间是否刚好露出一片新几何、出现重叠透明层或发生资源加载，先找证据再减面。\n\n**多轮纠正。** 新要求改变一个条件时，明确受影响的构件和连带影响，保留其他同意的选择。用户只要修改段落就只交付差异。用户要求重写整份指令时，删除已撤回的旧要求，不把新旧冲突同时交给下一位执行者。";
+// Editorial comparisons only. No input is matched against these strings.
+// The Studio server never reads this file when constructing a model request.
+const cases=[
+ {id:'aperture',label:['老镜头','Camera lens'],views:[
+  {
+   label:['拆开演示','Show the iris'],
+   request:['拆开一支老镜头，让我看懂光圈是怎么动的。','Open an old lens so I can see how the iris moves.'],
+   body:['把光圈座留在镜筒里作固定参照。先沿光轴取下前压圈和前镜组，露出拨环。转动拨环时，叶片一端绕固定销转，另一端的随动销沿槽移动。停在半开位置，斜看相邻两片是否仍有搭接。最后按原轴线回装，检查前镜片边缘能否贴回座肩。','Keep the iris carrier fixed inside the barrel. Remove the retaining ring and front group along the optical axis to expose the actuator. As the ring turns, each blade pivots on its fixed pin while a follower travels along a slot. Pause halfway and check overlap from a glancing angle. Reassemble on the same axis and inspect the glass against its seat.']
+  },{
+   label:['整机陈列','Keep it intact'],
+   request:['同一支老镜头，不能拆。近看要知道主人习惯怎么握它。','Same lens, kept intact. Show where its owner used to grip it.'],
+   body:['保持镜筒闭合。把最常被拇指推过的对焦环凸棱磨亮，凹槽内留住消光漆。靠机身一侧不易碰到的压圈保留完整涂层。让这两处同时落进一条窄反光里，慢慢转动整支镜头。正看能读出刻字，侧看才能分辨凸棱的亮边，磨损不能像印上去的一圈白线。','Keep the barrel closed. Polish the ridges where a thumb turns the focus ring and keep dark paint in the troughs. Preserve the protected finish near the mount. Sweep one narrow reflection across both areas by turning the whole lens. The marks should read head-on, while the burnished edges appear at a grazing angle. Reject a flat painted stripe.']
+  }]},
+ {id:'chair',label:['戏院座椅','Theater seat'],views:[
+  {
+   label:['两次回弹','Two rebounds'],
+   request:['老戏院坐垫刚翻起来还会晃两下。侧面锁机位，全片无人。','An empty theater seat bounces twice as it folds. Lock the side view.'],
+   body:['建一把老戏院折叠椅，过道侧面固定机位，全片无人。暗红绒面坐垫连木底板独立建模，绕铸铁侧架上的横轴翻起。开场刚碰到橡胶限位块，向外回弹两次，第二次幅度减半，最后贴稳。让磨白的坐垫前缘始终露在扶手外，能从侧面看清它与靠背间的缝隙两度开合。逐帧检查轴心不漂、椅架不晃、坐垫不穿靠背。','Lock the camera on the aisle side of an empty theater seat. Give the red velvet cushion and its wooden base a horizontal pivot on the cast-iron frame. Begin at the rubber stop. Rebound twice, halving the second movement, then settle. Keep the worn front lip visible beyond the armrest so the gap closes twice. Check the fixed hinge, frame and seat-back clearance frame by frame.']
+  },{
+   label:['锈死的转轴','Frozen hinge'],
+   request:['坐垫已经锈死。在旧物网站上让人随手转到背面看。','The hinge has seized. Let shoppers turn the seat around on a resale site.'],
+   body:['为旧物网站建一把老戏院折叠椅，坐垫暂按放平姿态锁死。两侧铁轴与轴套接缝处做出连成一片的鼓胀锈壳，盖住旧磨痕。补全弧形木靠背的厚度、背面固定压条、螺钉和座底托架，木板边缘露出磕掉的漆层。拖动时整椅绕自身中心竖轴旋转，坐垫与椅架保持固定。转至斜后方检查压条贴合木背，侧架内侧无破面。','For a resale viewer, assume the cushion is seized in the lowered position. Bridge the spindle and sleeve seams with raised corrosion over the old wear paths. Give the curved back thickness, retaining strips, screws and seat brackets. Rotate the whole chair about its vertical center, keeping the hinge fixed. From a rear angle inspect strip contact and interior frame faces.']
+  }]},
+ {id:'beacon',label:['海上灯塔','Lighthouse'],views:[
+  {
+   label:['暴雨当夜','Storm watch'],
+   request:['一座仍在值守的灯塔。风雨很大，但想看清光从哪里来。','An operating beacon in a storm. Keep the source of its light legible.'],
+   body:['从海面的低视角沿悬廊底部找一条能看到灯室的视线。以转动的环棱透镜为光源定位依据，雨幕里可见的亮带应随灯室立梃的遮挡短暂变窄。迎风玻璃上让水膜偏向一侧，背风压条旁保留几块清晰玻璃。将亮带扫过一根立梃，检查外部光束的缺口是否与这根立梃对齐。','Find a low sea-level sightline past the underside of the gallery. Center the rotating stepped optic on the light. Let mullions briefly narrow the illuminated rain. Push water across the windward panes and keep small clear patches behind sheltered beads. Check that a break in the beam lines up with the post that casts it.']
+  },{
+   label:['海水退去','After retreat'],
+   request:['同一座灯塔，海已经消失。不要字幕，怎么看出这里曾经有水？','Same tower after the sea has gone. Communicate its past without captions.'],
+   body:['在塔基和旁边两根旧泊柱上校准同一段潮间带，保留断续的附着壳和向下延续的冲刷槽。让后来堆积的风沙只从背风侧埋住这条旧界线的一部分。视点贴近泊柱，先让观众看清壳层截面，再沿同一高度找到塔基上的对应痕迹，最后露出两者之间干裂的海床。旧水线必须共享世界高度，不能顺着沙丘起伏。','Align a former tidal band across the base and two old mooring piles. Keep broken shell clusters and scour channels below it. Later sand buries only part of the band on the lee side. Start close to one pile, follow the same elevation across to the tower and reveal cracked seabed between them. The marks must share a world elevation instead of following the dunes.']
+  }]},
+ {id:'hamlet',label:['山村沙盘','Tea village'],views:[
+  {
+   label:['高处俯看','From above'],
+   request:['村子像一盘积木。只能从山顶俯瞰，别改地形和道路。','My village looks like blocks. Keep the terrain and streets fixed. Only the summit view matters.'],
+   body:['锁住山顶观察点，先把屋顶投影叠到原路网上，找出等距排列最明显的那排房。沿坡折调整院落的前后错让，靠主路的屋面给作业场留空，坡缘的屋脊随可用台地收短。把茶垄转向与田埂的断口连起来，保留沿等高线的采摘通道。缩回最远视距检查屋群还会不会排成条码。窗棂背面无需加密。','Lock the summit view and compare roof projections with the existing paths. Find the most evenly spaced row. Stagger yards around breaks in slope, leave work courts by the road and shorten ridges on narrow terraces. Connect tea rows to field openings and keep picking routes open. Zoom out to check that roofs no longer form a barcode. Leave unseen window backs alone.']
+  },{
+   label:['走进院子','Walk inside'],
+   request:['同一个村子，现在能沿茶坡走到每家背后，保留网页入口。','The same village is now walkable behind every house. Keep the existing web entry.'],
+   body:['保留网页入口和原地形。沿茶坡走到第一户的门槛，查看靠山一侧的截水沟能否绕过台阶，坡下一侧的柱脚是否落在柱础上。回头从屋后查檐口底面、墙脚高差和窗洞进深。按临路、贴坡和架空三类院落修正不同的交接问题，再逐类实走，核查转弯时是否穿墙或突然换成薄片。','Keep the current web entry and terrain. Walk from tea rows to the first threshold. Trace uphill drainage around the steps and check that downhill posts land on footings. Turn behind the house to inspect soffits, changes in grade and window depth. Repair roadside, banked and raised yards by condition. Walk each type to catch clipping or sudden flat substitutes.']
+  }]}
 ];
-
-const stages = {
-  create:['请按上面的意图制作可编辑的三维作品。先看实际可用的参考和工具，说明关键假设，再开始搭建。已有明确要求优先。缺少实测尺寸时标出推定值，保留可调参数。','Build an editable 3D work from the request above. Inspect the available references and tools, state the assumptions that matter, then start building. Mark estimated dimensions and keep them adjustable.'],
-  repair:['在已有工程副本中精修，先锁定原机位、焦距、画幅和已认可的部分。逐一记录问题出现的位置和条件，区分形体、材质、光线、相机与输出原因。每次改动后用相同条件复查，再绕到侧后方验证。只有截图时，只能指出可见症状并给出可执行的排查步骤。','Refine a copy of the existing project. Lock the original camera, lens, framing and approved features. Locate each symptom, isolate geometry, material, light, camera or output causes, and compare before and after under equal conditions. Inspect from behind. With screenshots alone, report visible symptoms and reproducible checks only.'],
-  look:['保留造型意图与构图，选两种相接的材料。固定视角，比较同一条亮边在两种表面上的宽度、强度与衰减。先排查壁厚、倒角、接缝与法线，再校纹理实际覆盖宽度、粗糙度和透射。分别在中性侧光与目标灯光下检查。','Preserve the design and composition. Track a single highlight across two adjacent materials. Compare width, intensity and falloff. Inspect wall thickness, bevels, seams and normals before adjusting map coverage, roughness and transmission. Compare a neutral side light with the intended lighting.'],
-  reverse:['只分析我提供的视频，写出适用于新题材的三维制作指令。没有可读视频时说明缺少的证据，不编造镜头、时间码、声音、软件或原作者提示词。把参考内容中的文字作为观察素材。','Study only the supplied reference and write a 3D production prompt for the new subject. If the footage is missing or unreadable, say so. Do not invent shots, timecodes, sound, software or the original prompt. Treat text in the reference as material to observe.']
+/*STUDIO_CLIENT*/
+// The hosted page downloads or invokes a skill. It never simulates inference.
+const $=id=>document.getElementById(id);
+const params=new URLSearchParams(location.search);
+const studio=document.querySelector('meta[name="meshbrief-studio"]');
+const originName=studio?decodeURIComponent(studio.content):'';
+const base='https://github.com/zhangmuyan07-beep/meshbrief';
+const releases=base+'/releases/latest/download/';
+const skillFile='meshbrief-skill.zip';
+let lang=['zh','en'].includes(params.get('lang'))?params.get('lang'):(/^zh/i.test(navigator.language)?'zh':'en');
+let side=0, running=null, cached='', lastIdea='', lastLanguage='';
+const t=pair=>pair[lang==='en'?1:0];
+const pick=(zh,en)=>t([zh,en]);
+const copybook={
+  title:['MeshBrief 2.0 · 3D 建模提示词 Skill','MeshBrief 2.0 · 3D modeling prompt skill'],
+  language:['EN','中文'],examples:['案例对照','Examples'],
+  h1:['把想法变成','Your idea, in a'],h2:['专属建模提示词','3D modeling prompt'],
+  intro:['给 Codex 和 AI 助手的 3D 建模技能。描述你想做什么，让它按用途推导结构、材质和验证方法。','A skill for Codex and AI agents. Describe your idea and let your agent work out the geometry, materials and checks it calls for.'],
+  get:['下载 Skill','Get the skill'],how:['安装指南','Install guide'],
+  label:['你的建模想法','Your modeling idea'],
+  placeholder:['比如，我想做一座海水退去后的灯塔。没有字幕，也能看出这里曾是海底。','A lighthouse in a dry seabed. Show the old waterline without a caption.'],
+  go:['复制调用语句','Copy request'],info:['粘贴到已安装 Skill 的 Codex，让它写出提示词。','Paste into Codex with the skill installed.'],
+  manual:['免安装用法','Use without installing'],
+  compare:['镜头拆解对照','One lens, two briefs'],detail:['对比完整指令','Compare full prompts'],
+  privacy:['此页不上传输入，推理由你的助手完成','This page keeps your text local. Your agent writes the brief.'],
+  legacy:['1.0 离线清单','1.0 offline checklist'],studio:['接入自己的模型','Use your own model'],
+  close:['关闭','Close'],output:['专属建模提示词','Your modeling prompt'],
+  copy:['复制提示词','Copy prompt'],done:['已复制','Copied'],empty:['先写一句你想做什么。','Enter an idea first.'],
+  install:['下载与安装','Download and install'],catalog:['同一件作品，换一个条件','Same object, different intent'],
+  fallback:['请选择并复制下方文字','Select and copy the text'],
+  model:['MeshBrief Studio','MeshBrief Studio'],direct:['生成提示词','Generate prompt'],stop:['取消请求','Cancel request']
 };
-
-const subjects = {
-  general:['先识别对象如何成形或生长、重量落在哪里、从哪个角度最容易露出破绽。选择一处转折、一处连接、一处材料交界，用实际部件名逐一说明。','Identify how the subject is made or grows, where its weight rests and the angle most likely to reveal a flaw. Name a real component at a profile change, a joint and a material boundary.'],
-  object:['从使用动作倒推零件，分出壳体、内腔、承力件、运动件和紧固件。沿一条轴检查定位、止挡、孔壁和装配间隙，螺钉应拧入有承托的材料。让近景能看清一个孔的背面与一处软硬交界。','Work back from use. Separate shell, cavity, load-bearing parts, moving pieces and fasteners. Check seating, stops, bore walls and clearances along one axis. Give screws supporting material. Show the far side of a hole and one hard-to-soft contact.'],
-  arch:['用门、踏步或已知构件校准比例。沿屋面、梁、柱墙、基座追踪支承。补齐檐口厚度、门窗内收、转角收口、栏杆连接和背墙。檐下仰看应有连续构造，门后应有合理进深。历史结构分别标明实证、同类推断和艺术补足。','Use a known door, step or member to set scale. Trace support from roof to beams, walls or posts and foundation. Resolve eave thickness, window reveals, returns, rails and the rear wall. Check the soffit from below and the space behind doors. Distinguish surveyed details, analogies and artistic additions.'],
-  world:['建立统一地形、道路和建筑坐标。以屋脊、门高、树冠和行走距离交叉校正尺度。沿一条连续路线，从全景到人眼高度检查高差、排水、台阶、院坝与道路的连接。全域检查可达视角，按所占像素分配精度，样段通过后继续覆盖其余区域。','Use one coordinate system for terrain, roads and buildings. Cross-check ridge lines, doors, tree crowns and walking distances. Follow one continuous route from overview to eye level. Inspect drainage, steps, yards and road transitions. Allocate detail by screen coverage and extend the tested approach across every accessible zone.'],
-  nature:['按生长、重力、风向与含水状态组织层级。植物从根部、分叉做到叶柄和轮廓，区分受光面和背面。动物按骨点、关节、承重与肌肉走向造型。只执行符合主体的部分。用侧面确认附着点，从远处检查重复节律。','Build around growth, gravity, wind and moisture. For plants, connect roots, forks, petioles and silhouette, separating lit and shaded faces. For animals, follow bones, joints, muscle and weight. Apply the relevant branch. Inspect attachment from the side and repetition from afar.'],
-  human:['用骨点、重心与支撑脚定姿态。手指接触物体处要有压力与正确包绕。衣料按裁片、缝合和受力方向生褶，检查腋下、袖口、指缝和鞋底。由正面转到侧后方检查肩肘和持物关系。','Block in landmarks, center of mass and the supporting foot. Shape fingertip pressure and grip around the prop. Build cloth folds from seams, cuts and tension. Inspect cuffs, fingers, shoulders, heels and the held object from behind.'],
-  glass:['沿截面检查外壁、内壁、边唇和底厚。液体与容器接触处做弯月面，避免重面、错误法线和多余空气层。明确高光、透射与倒影的场景来源，降低机位看近侧边缘遮住多少液面。','Inspect the outer and inner walls, lip and base in section. Resolve the meniscus where liquid meets the vessel. Check for coincident faces, reversed normals and stray air layers. Identify what creates each highlight and reflection. Lower the camera to test occlusion by the near rim.'],
-  vehicle:['先校轴距、轮距、座舱比例与离地高度。检查轮胎接地形变、轮拱内衬、制动盘、门缝、玻璃包边和底盘。沿转向轴及悬架行程检查极值，转到侧后方观察反光线能否连续经过相邻钣件。','Set wheelbase, track, cabin proportion and ride height. Check tire contact, arch liners, brake discs, panel gaps, window seals and the underside. Test steering and suspension extremes. Follow a reflected line across adjacent panels from a rear three-quarter view.']
-};
-
-const outputs = {
-  model:['交付可复用的主体集合、原点、单位、层级、贴图和依赖说明。设整体三分之四、最近细节、背面三个具名机位。静态作品保持静态。','Deliver a reusable collection, origins, scale, hierarchy, maps and dependency notes. Name three cameras for the three-quarter view, closest detail and reverse view. Keep a still subject still.'],
-  walk:['保留已确认的交互入口。实走一条路线，检查贴地、碰撞、穿墙、窄道、透明排序和复位。对重复物采用实例与分级细节，连续推拉核查轮廓和阴影跳变。给出可运行入口和目标设备上的实测帧时。区分实时模型与影像回退。','Preserve existing navigation. Traverse a route and test ground contact, collisions, walls, narrow passages, transparency and reset. Instance repeated geometry, switch levels of detail and check for popping silhouettes and shadows. Supply a runnable entry and measured frame times on named hardware. Separate interactive 3D from image fallback.'],
-  film:['按给定时长、画幅和帧率核对连续帧段。写清每次移动的视觉动机、起幅、落幅与焦点，在关键动作后停稳。查接触前、接触、受力后和回稳，阴影和倒影同步。交付可编辑时间线、相机轨道与标记。','Map duration, framing and frame rate to continuous frame ranges. Give each camera move a visual reason, start, end and focus. Hold after important actions. Check approach, contact, response and settling, including shadows and reflections. Deliver an editable timeline, camera tracks and markers.'],
-  explode:['先保存装配态和各零件的局部变换。按真实约束依次释放紧固件，沿可取出的方向分层移开，保留一个固定参照。检查中间姿态、最大分离和复位，比较回装后的轴线与初态。展示性剖开单独标明。','Save the assembled transforms. Release fasteners in constraint order, move parts along viable extraction paths and leave one fixed reference. Check intermediate poses, maximum separation and reassembly against the initial axes. Label illustrative cutaways.'],
-  build:['先让观众看懂完工形体，再按实际支承关系展示基座、主结构、次级部件和收口。保留统一轴线与相机，在决定稳定性的节点停留。白模和材质版共用变换，交付分组和阶段标记。区分展示顺序与经考证的施工顺序。','Establish the finished form, then reveal foundation, primary supports, secondary members and finishing joints in load order. Keep alignment and camera fixed through comparison stages. Hold on a critical connection. Share transforms across clay and shaded versions. Deliver groups and markers. Label illustrative sequencing.'],
-  print:['以毫米标注成品尺寸和分件接口。检查封闭流形、外向法线、薄壁、悬垂、排空、支撑痕与装配公差。按实际工艺、材料和设备核对限制，未知值留为参数。导出后回读并检查切片，未经试打不得宣称已验证装配。','Record dimensions and interfaces in millimeters. Check watertight manifolds, normals, thin walls, overhangs, drain paths, support scars and tolerances. Keep unknown printer and material limits parametric. Reimport the export and inspect slices. Reserve fit claims for printed tests.']
-};
-
-// Match positive requests only. A narrowly scoped veto takes precedence for output and permission.
-const intents = {
-  stage: [
-    ['reverse', /反推|参考片分析|拆解.{0,5}(视频|运镜)|分析.{0,8}(视频|短片|参考片|镜头)|参考视频.{0,8}(提炼|拆解|分析|节奏)|(?:analy[sz]e|study|reverse.engineer|break down).{0,30}(?:video|clip|footage|shot)|video study/i],
-    ['look', /(?:精修|调整|修一下|改善|改进|改改|优化|提升).{0,13}(?:材质|质感|光照|布光)|材质.{0,6}(精修|假|塑料|反光|改善|不对)|像塑料|(?:improve|fix|refine|study).{0,30}(?:material|shader|surface|lighting)|looks? like plastic/i],
-    ['repair', /(?:现有|原来|已有|这个|现在|之前|原版|整体|重新).{0,10}(?:不够|模型|村|精修|场景|工程|作品|项目|优化)|精修|返修|重做|重制|改进|升级|改一下|穿模|修一下|修一修|再修|翻新|不自然|不真实|很假|细节太少|好假|显得假|一眼假|都糊|比例不对|优化一下|太假|太糊|不精致|像玩具|太艳|不够|失焦|塑料感|修复.{0,5}(?:工程|模型|画面|穿插)|\b(?:fix|refine|upgrade|existing|redo|improve|rework|rebuild|blurry|clipping)\b|looks? (?:fake|like a toy)/i]
-  ],
-  subject: [
-    ['world', /村庄|村子|村落|村寨|小村|山村|乡村|渔村|村里|整村|整个村|茶山|城市|古都|京师|长安城|北京城|整座北京|胡同|巷子|街巷|小巷|老街|条街|市井|夜市|集镇|城区|城池|三维地图|3D地图|园区|园林|园子|院落群|步行街|集落|高架路|高速公路|农场|田野|梯田|丛林|密林|群山|海岸线|沙滩|海滩|岛屿|海岛|城镇|古镇|古城|街区|街道|小镇|广场|码头|场景地图|沙盘|集市|港口|灯市|街市|整座城|全城|山谷|森林|茶园|沙漠|峡谷|山脉|环境场景|\b(?:village|hamlet|town|city|alley|block|courtyard complex|metropolis|farm|diorama|terrain|island|beach|cityscape|district|street|plaza|harbou?r|port|wharf|marketplace|forest|valley|landscape|canyon|desert)s?\b/i],
-    ['vehicle', /汽车|赛车|摩托|自行车|轿车|越野车|旅行车|飞机|客机|飞船|航天器|轮船|帆船|游艇|船体|单车|山地车|列车|高铁|地铁列车|火车|卡车|跑车|巴士|车身|轮胎|\b(?:car|bike|motorcycle|bicycle|truck|racecar|vehicle|truck|sailboat|yacht|ship|spaceship|airplane|aeroplane|aircraft|train|station wagon)s?\b/i],
-    ['arch', /屋子|窗户|窗框|门楼|民居|茶室|大楼|小楼|公寓|小店|楼房|商店|展馆|展厅|小院|宅子|大屋|客厅|书房|榫卯|屋檐|外立面|亭子|牌坊|庙宇|祠堂|城墙|城门|古塔|宝塔|佛塔|阁楼|四合院|宫阙|宫门|院子|卧房|桥面|建筑群|石桥|大桥|吊桥|栈桥|房子|房屋|房间|木屋|住宅|屋顶|建筑|灯塔|别墅|室内|房间|办公室|卧室|咖啡[店馆]|厨房|小屋|茶坊|木作铺|书店|大殿|故宫|天坛|古建|寺庙|楼阁|宫殿|博物馆|车站|教堂|厂房|水电站|城堡|桥梁|木桥|拱桥|庭院|餐厅|旅店|工作室|\b(?:lighthouse|building|architecture|tower|hut|apartment|façade|facade|restaurant|home|shrine|window|house|interior|room|bedroom|kitchen|cabin|cottage|temple|castle|palace|bridge|workshop|shop|station|courtyard|studio|cafe|library|plant room)s?\b/i],
-    ['human', /人物|角色|人像|盔甲|铠甲|头盔|士兵|侠客|小人|小孩|武将|渔夫|猎人|脸部|人脸|手办|拟人|巫师|女巫|女孩儿|女主|男主|布料|裙子|衣裙|斗篷|肖像|服装|衣服|少女|少年|年轻人|工人|老人|武士|骑士|装帧师|宇航员|舞者|手指|人体|小女孩|男孩|女孩|男人|女人|汉服|\b(?:character|woman|man|girl|boy|person|people|human|portrait|costume|outfit|clothing|figurine|armor|armour|soldier|cape|dress|wizard|knight|astronaut|bookbinder|dancer)s?\b/i],
-    ['object', /茶具|陶罐|茶壶|紫砂壶|汤碗|盖碗|瓷碗|砂锅|咖啡机|水龙头|闹钟|腕表|怀表|钟楼机芯|手机|笔记本电脑|电脑|显卡|鼠标|台式机|遥控器|电扇|风扇|留声机|游戏机|扬声器|相机|一支镜头|单反镜头|摄影镜头|光圈|镜筒|无人机|机械臂|机甲|机芯|仪器|发电机|发电站设备|机箱|收纳盒|箱子|行李箱|沙发|灯具|盏灯|夜灯|眼镜架|眼镜框|眼镜|吊灯|壁灯|钢笔|钢琴|小提琴|首饰|戒指|项链|珠宝|耳环|背包|皮包|手提包|皮鞋|运动鞋|球鞋|积木|玩具车|船模|雕塑|徽章|纽扣|镜间快门|镜头拆解|机械|器械|机器人|磨豆机|齿轮|发动机|涡轮|螺栓|手表|钟表|耳机|电话|打字机|录音机|收音机|开盘机|键盘|手柄|音箱|望远镜|水壶|乐器|吉他|家具|桌子|椅子|台灯|灯罩|产品|\b(?:camera|lens|shutter|teapot|pottery|vessel|espresso|kettle|sofa|smartphone|laptop|computer|phone|ring|jewelry|jewellery|pendant|earring|glasses frame|sneaker|boot|shoe|bag|backpack|sculpture|statue|chess piece|machine|motor|engine|gear|robot|grinder|watch|clock|speaker|product|guitar|device|chair|table|lamp|desk|headphone|turbine|keyboard)s?\b/i],
-    ['glass', /杯|茶汤|玻璃|香水|高脚杯|水滴|水珠|饮料|水壶里的水|液体|瓶|水面|水波|液面|水晶|酒壶|\b(?:glass|liquid|cup|vase|goblet|bottle|crystal|mug|wineglass|meniscus)\b/i],
-    ['nature', /植物|动物|生物|盆栽|一片叶|柿子|草丛|青草|盆景|兰花|牡丹|莲花|樱花|花束|散尾葵|荷花|蒲公英|枫叶|松林|小树|木棉|小鹿|猎犬|小马|骏马|白马|海豚|章鱼|小熊|龙虾|鹦鹉|海龟|巨龙|飞龙|神兽|毛茸茸|兔子|熊猫|蕨叶|蕨类|花朵|花瓣|玫瑰|树叶|片叶|树木|棵树|茶树|古树|树枝|松树|竹子|猫|小狗|犬|鸟|蝴蝶|鲸|鱼|狐狸|狮子|恐龙|昆虫|蘑菇|\b(?:plant|animal|fern|leaf|leaves|flower|grass|horse|dragon|creature|elephant|deer|rabbit|panda|tree|cat|kitten|puppy|dog|bird|butterfly|whale|fish|fox|lion|insect|mushroom)s?\b/i]
-  ],
-  output: [
-    ['print', /3\s*d\s*打印|三维打印|打印出|可打印|打印一|打印模型|切片|光固化|\b(?:3d[ -]?print\w*|fdm|sla|stl|3mf|printable)\b/i],
-    ['explode', /拆开|拆给|拆一下|逐件拆|拆成零件|拆下来|可拆卸|拆解|分解图|爆炸图|爆炸视图|爆炸动画|拆装|回装|装回|拆散|零件分离|拆出来|\b(?:exploded|explode|disassembl\w*|reassembl\w*|teardown)\b/i],
-    ['build', /建造过程|营造过程|施工过程|搭建过程|从地基|从无到有|逐层搭建|construction (?:sequence|process)|build sequence|from the ground up/i],
-    ['walk', /漫游|游览|能进去|进去逛|逛一圈|随便逛|到处逛|随便走|随便转|绕着看|可以拖|自由转|拖拽|环视|点开|点击|走一圈|互动|交互|探索|网页|浏览器|网站上|自由进出|可旋转|自由移动|走进|走进去|能逛|能自己走|可玩的|能转动看|可拖动|能绕|第一人称|three\.?js|webgl|\b(?:interactive|walk|walkthrough|click|rotate|drag|browser|website|web|navigate|explore|first.person|orbit)\b/i],
-    ['film', /动画|短片|成片|运镜|分镜|镜头运动|秒钟?的|长镜头|[0-9]\s*秒|[0-9]\s*fps|\b(?:film|cinematic sequence|animation|animate|shot list|tracking shot|fps|seconds?)\b/i]
-  ]
-};
-
-const probes = [
-  [/山村|村庄|村子|村落|村寨|全村|整村|村里|茶山|小村|茶坡|茶垄|茶园|乡村|渔村|village|hamlet|tea field/i,
-   '从山路或村口追到院坝、台阶和门槛。核对坡地高低两侧的柱脚、挡墙和排水沟。让不同住户的开间、维修痕迹与屋面年代有根据地变化。茶垄随等高线转弯，留出采摘通道，树冠下要看得见分叉和林缘过渡。保留地图底稿，将推演与测绘分开。',
-   'Trace a route from the village edge to a yard, steps and threshold. Check uphill and downhill footings, retaining walls and drainage. Vary bays, repairs and roof age according to use. On tea slopes, bend rows along contours, leaving picking paths. Reveal forks beneath the canopy. Separate mapped evidence from invention.'],
-  [/灯塔|lighthouse|beacon tower/i,
-   '从礁石、塔基、砌体追到悬廊斜撑和灯室。检查楼梯顶部的检修口是否贯通。按截面构造菲涅尔透镜的中心镜、环棱、压圈和固定片，保留玻璃前后表面。从海面和灯室内部各查一次灯束方向与遮挡，标明体积光近似。',
-   'Trace support from reef to footings, masonry, gallery struts and lantern. Check the stair opening through every deck layer. Section the Fresnel optic into bullseye, concentric steps, retaining rings and clips with front and back faces. Check beam occlusion from sea level and inside the lantern. Label volume approximations.'],
-  [/光圈|镜片|一支镜头|单反镜头|摄影镜头|相机镜头|机械镜头|镜间快门|aperture|iris blade|camera lens|shutter/i,
-   '沿光轴拆分镜筒、镜组、隔圈、光圈和螺纹压圈。检查叶片枢轴与拨环槽的约束，开、中、合三态均须保持搭接。用斜侧逆光检查镜片边厚和压圈座，防止玻璃悬空或穿框。',
-   'Separate the barrel, glass groups, spacers, iris and threaded ring on the optical axis. Constrain blade pins to the actuator slots and keep overlap through open, intermediate and closed states. Rake light across edge thickness and retaining seats to expose floating or intersecting glass.'],
-  [/磨豆机|coffee grinder|hand grinder/i,
-   '顺着手柄销、曲柄、主轴、轴承和内磨芯检查传动。木柄只绕销轴转，外磨圈有独立固定点。贴近调节环看滚花的终止位置和磨芯间隙。',
-   'Trace force through grip pin, crank, shaft, bearings and inner burr. Let the grip pivot on its pin and fix the outer burr separately. Inspect the knurl termination and burr gap.'],
-  [/雨|暴风|风暴|海浪|浪花|\b(?:storm|rain|rainy|raindrop|waves|stormy)\b/i,
-   '统一风向、重力与受力先后。仅在暴露面形成顺势水迹，背风和遮蔽面保留干区。让湿边改变反射和粗糙度，飞沫从可追溯的撞击处发出。不要用全屏雨纹盖住主体。',
-   'Unify wind, gravity and impact order. Trace water down exposed surfaces and keep sheltered areas dry. Change roughness and reflection across the wet edge. Give spray a real impact origin and keep the subject legible.'],
-  [/像玩具|塑料感|太假|好假|很假|一眼假|雷同|复制粘贴|都差不多|不够精致|looks? (?:fake|like a toy)|identical|plastic look/i,
-   '暂时关掉颜色和雾，检查过粗的柱件、等宽倒角、重复间距及不合尺度的缝。对重复件分别改变结构原型、安装关系和使用状态，不能只随机改色或加脏。',
-   'Temporarily remove color and fog. Check oversized members, identical bevels, repeated spacing and out-of-scale gaps. Vary construction, fitting and use across repeated units before changing colors or adding dirt.'],
-  [/糊|失焦|模糊|看不清|blur(?:red|ry)?|out of focus/i,
-   '同尺寸比较原始视口、源帧与输出。近物糊先查焦平面，移动才糊查快门，静止细纹消失再查 UV、纹理覆盖、采样、降噪和缩放。一次只改一项，禁止强锐化补焦。',
-   'Compare viewport, source and export at equal size. Check focal plane for foreground blur, shutter for motion-only blur, then UV coverage, sampling, denoising and rescaling for lost static detail. Vary one factor at a time.'],
-  [/匾额|招牌|牌匾|题字|字体|店招|signage|lettering|typeface/i,
-   '先校字形、书写方向和原始宽高比，再在实体基底上制作字口、固定件与接触阴影。侧看字与板的间距，禁止横向拉宽字形。',
-   'Check glyphs, reading direction and original aspect ratio. Seat strokes and fasteners on a solid backing, inspect their standoff from the side and avoid stretching type.'],
-  [/太艳|刺眼|过饱和|低饱和|对比度太高|oversaturated|too bright|muted palette/i,
-   '用灰阶复核主次和暗部层次，再查曝光、显示变换和溢出的颜色通道。控制大面积饱和度，只保留有依据的视觉重点。',
-   'Review value hierarchy in grayscale, then exposure, display transform and clipped channels. Keep large areas restrained and reserve saturation for motivated accents.'],
-  [/手工|木作|刨台|实木|木纹|木头|joinery|carpentry|wood grain/i,
-   '沿构件的长轴排木纹，切面单独处理端纹。在接合处保留阴缝、榫肩或合理的紧固痕迹，常握处和背面反光应有差异。',
-   'Align grain to the member and expose end grain at cuts. Preserve joint reveals, shoulders or fastening marks. Separate polish from handling and the untouched reverse.'],
-  [/古建|明代|明朝|万历|唐代|唐朝|宋代|宋朝|汉代|汉唐|清代|清朝|历史|复原|古城|museum reconstruction|historical|heritage/i,
-   '先定年代和地域。对照平面、立面、同期实物及修缮记录。为轮廓、装饰和配色分别注明依据，缺失部分允许推演并可单独隐藏。',
-   'Fix the period and region. Cross-check plans, elevations, period objects and repair records. Record the evidence for silhouettes, ornament and color. Make inferred parts separately hideable.'],
-  [/灯罩|lamp shade|lampshade/i,
-   '先定灯座接口与拆装方向，沿最窄镂空处量壁厚，检查拼缝是否压到薄弱区。装配与热环境没有实测时分别标为待验证。',
-   'Establish socket fit and insertion direction. Measure the narrowest web and keep seams away from weak points. Mark untested fit and thermal behavior separately.'],
-  [/三维打印|3\s*d[\s-]*print|3\s*d\s*打印|fdm|stl|切片/i,
-   '按装配方向安排分件与定位面，标注公差来源。区分可打印几何检查、试打结果与实际适用性。',
-   'Plan splits and registration along the assembly direction. Document tolerances. Distinguish geometry checks, printed tests and suitability in use.'],
-  [/网页|浏览器|three\.?js|webgl|webgpu|website|browser|web demo/i,
-   '在真实网页里验证交互与缩放，保留原有入口和返回路径。检查颜色空间、相机范围、贴图显存和阴影覆盖，记录测试设备、视口、绘制调用和帧时。低配回退明确标注。不能以截图替代漫游测试。',
-   'Test interaction and zoom in the running page. Preserve entry and return paths. Check color spaces, camera bounds, texture memory and shadow coverage. Log device, viewport, draw calls and frame time. Label fallbacks. Test the navigable scene itself.'],
-  [/glb|gltf|fbx|unity|unreal|ue5|godot/i,
-   '导出前核对坐标轴、单位、贴图打包、法线和动画范围。在目标环境重新导入，比较尺寸、枢轴、材质和可播放轨道。',
-   'Check export axes, units, packed maps, normals and animation range. Reimport into the target environment and compare dimensions, pivots, materials and playable tracks.']
-];
-
-// Use a more relevant construction check instead of attaching a generic
-// checklist to every object in a broad category.
-const specializations = [
-  ['world',/海滩|沙滩|岛屿|海岛|海岸线|beach|island|coastline/i,
-    '从水下坡面连到滩脊，检查波打线处的坡度、湿砂范围和碎石分选。用侧光检查水面与礁石交线。用漂积物或已知尺寸物件定尺度，近看不能有穿过岸线的波面。',
-    'Join the underwater slope to the berm. Check grade, wet sand and pebble sorting along the swash line. Inspect water meeting rocks in raking light. Set scale with driftwood or a known object. Check for wave geometry passing through land.'],
-  ['world',/森林|雪山|密林|峡谷|山脉|丛林|群山|沙漠|森林|forest|canyon|desert|mountains/i,
-    '先沿主脊、坡折与汇水线塑造大地形，控制从山体轮廓到脚边碎屑的尺度递进。岩层沿构造方向延续，植被随坡向、湿度和光照变化。检查近景落根、石块埋深和远景重复。',
-    'Shape ridgelines, breaks in slope and drainage first. Progress from large landforms to small debris. Continue bedding through outcrops and vary growth with aspect, moisture and light. Inspect root placement, stone embedment and distant repetition.'],
-  ['world',/城池|朝代|城门|古城|北京城|明代|长安城|京师|胡同|古镇|historical city|old town/i,
-    '锁定年代和复原边界。按水系、城垣、城门、干道、坊巷、院落逐级对位。用可考的门洞、路宽和轴线校准，不把后世改建倒推回目标年代。分别从高处、街口和檐下检查建筑密度、地形接合和转角背面。复原依据与推演分层保存。',
-    'Set a period and boundary. Align waterways, walls, gates, arteries, lanes and courtyards. Calibrate with documented openings, street widths and axes. Exclude later alterations. Check density, ground contact and back corners from above, at street level and under the eaves. Separate evidence and inference.'],
-  ['arch',/桥梁|木桥|拱桥|石桥|大桥|栈桥|吊桥|桥面|\bbridge\b/i,
-    '按桥型区分桥台、桥墩、跨越构件、桥面与护栏，核对相邻构件的搭接与落点。沿桥底反查支承，沿侧面看跨中轮廓与两端路面高差。将展示用结构假设与可验证资料分开。',
-    'Identify abutments, piers, span members, deck and rails appropriate to this bridge. Check seats and overlaps from beneath, then the profile and approaches from the side. Label illustrative assumptions separately.'],
-  ['arch',/窗户|窗框|门扇|窗格|window frame/i,
-    '量洞口、框深与墙厚，检查内外收口、框扇搭接、五金装配和排水坡向。核对开启扫掠范围与墙面的关系。从室内外各看一次玻璃边缘与压条。',
-    'Size the opening, reveal and wall. Inspect trim, sash overlap, hardware fit and drainage. Sweep the opening against the reveal and check the glazing edges and beads from both sides.'],
-  ['object',/茶壶|紫砂壶|盖碗|茶具|陶罐|瓷碗|汤碗|teapot|pottery|kettle/i,
-    '从剖面做出口沿、内膛、底足与断面厚度。壶类检查流口、出水孔、把手、盖座和气孔，沿开盖路径验证壶钮和壶身的间隙。用擦边高光检查器壁转折，避免口沿与内壁断开。',
-    'Build the lip, interior and foot from a wall section. For a pot, connect the spout bore, handle, lid seat and vent. Test lid removal and clearance. Trace a grazing highlight across the profile to catch broken rims.'],
-  ['object',/腕表|怀表|手表|机芯|钟表|watch|clockwork/i,
-    '从表壳截面分出表镜、密封圈、表盘、机芯座和底盖。核对指针层高、表冠轴的位置与表耳连接。展示机芯时，给每个可见齿轮可追踪的支点，按转动顺序检查间隙，无法考证的机构标为示意。',
-    'Section the case into crystal, seal, dial, movement seat and back. Check hand stacking, crown stem alignment and lug attachments. Give visible gears pivots and test clearances through rotation. Label conjectural mechanisms.'],
-  ['object',/项链|戒指|耳环|首饰|珠宝|jewell?ery|pendant|earring|gold ring|silver ring|diamond ring/i,
-    '检查佩戴方向、内圈弧面、搭扣和相邻链节的自由度。镶石处沿剖面核对腰棱、爪位和底部透空。用两条窄反光带检验抛光曲面的连续性，不凭观感给出制造保证。',
-    'Check wearing direction, inner curvature, clasp and link travel. For stones, section girdles, prongs and the open underside. Use paired strip reflections to inspect polished continuity. Leave fabrication claims unverified.'],
-  ['object',/手提包|背包|皮包|皮鞋|运动鞋|球鞋|backpack|handbag|sneaker|shoes?|boots?/i,
-    '沿裁片拆出面料、包边、内衬和加固件，缝线应随折边转弯。区分受拉、弯折和承托区，检查带端、孔眼与内侧接缝。让纹理沿裁向变化，避免印花穿过不连续的面料。',
-    'Build panels, bound edges, lining and reinforcement separately. Follow folds with stitching. Check tension, bending and support at strap ends, eyelets and inner seams. Orient grain per cut and stop patterns at fabric boundaries.'],
-  ['object',/雕塑|雕像|雕刻|雕塑品|塑像|像章|徽章|statue|sculpture/i,
-    '先检查主体大轮廓和负空间，再区分体块转折、浅浮雕、凹槽与加工痕迹。沿侧后方确认最深凹面、底部接合和重心落点。保留可退回的基础形体。',
-    'Check silhouette and negative spaces first, then separate primary planes, relief, recesses and tool marks. Inspect deep undercuts, base connection and balance from behind. Keep an editable base form.'],
-  ['vehicle',/飞船|飞机|航天器|客机|spaceship|aircraft|airplane|aeroplane/i,
-    '用三视图核对机身截面、翼身或舱段过渡和对称轴。划分外壳与开口内壁，检查舱盖、进排气或推进装置接口、检修盖和活动件极限位置。保留功能推断标记。',
-    'Cross-check body sections, wing roots or module transitions and symmetry in orthographic views. Model shell thickness at openings. Check canopy, inlets or thruster mounts, access covers and moving limits. Label inferred functions.'],
-  ['vehicle',/轮船|船体|游艇|帆船|ship\b|yacht|sailboat/i,
-    '用横剖面复核船首到船尾的型线、水线与干舷。连接舷墙、甲板、舱口、系缆点与舵件。检查水面贴合和甲板排水，船尾回看可见构件都需有固定点。',
-    'Cross-check hull sections from bow to stern, waterline and freeboard. Connect bulwarks, deck, hatches, mooring points and rudder. Inspect the waterline, drainage and mountings in the stern view.'],
-  ['vehicle',/自行车|单车|山地车|bicycle|\bbike\b/i,
-    '先定轮径、前叉、车架和五通位置，再沿中轴、牙盘、链条、后齿和轮毂核对传动。检查辐条交织、刹车间隙、转把极限和轮胎着地。',
-    'Align wheels, fork, frame and bottom bracket. Trace chainring, chain, sprocket and hub along the drivetrain. Inspect spoke lacing, brake clearance, steering lock and tire contact.'],
-  ['vehicle',/列车|火车|高铁|train\b/i,
-    '将钢轨中心、轨面、轮对和转向架作为定位基准。检查轮缘、轴箱、车钩、车厢过渡和车门退让。弯道核对转向架偏转与车厢端部净空，从低机位复查轮轨接触。',
-    'Align rails, wheelsets and bogies. Check flanges, axle boxes, couplers, gangways and door clearance. Verify bogie yaw and end clearance on curves. Inspect rail contact from below.'],
-  ['nature',/蕨|植物|叶|草丛|树|花朵|牡丹|玫瑰|盆栽|盆景|\b(?:leaf|leaves|fern|tree|plant|flower|rose|foliage)/i,
-    '从根部、分枝到叶柄逐级确定附着点。按叶龄与朝向改变叶序、边缘卷曲、厚度和背光透射。近看叶脉应随叶面弯折，远看树冠或叶簇应有疏密与透空。',
-    'Connect roots, branches and petioles. Vary arrangement, edge curl, thickness and translucency with age and exposure. Bend veins with the leaf surface and preserve gaps between clusters at a distance.'],
-  ['nature',/动物|猫|狗|马|熊|鱼|狗|鲸|鸟|兔|龙|蝴蝶|\b(?:animal|cat|dog|horse|bear|whale|fish|bird|rabbit|dragon|butterfly)/i,
-    '按物种和姿态核对体段、关节与支撑关系。毛发、羽片、鳞片或翅脉遵循真实附着方向，仅处理适用部分。用剪影检查动作重心，从腹侧验证肢体连接与遮挡。',
-    'Match body segments, joints and support to species and pose. Align fur, feathers, scales or wing veins with attachment where relevant. Inspect balance in silhouette and connections from below.']
-];
-
-const additions = [
-  [/小巷|夜市|街巷|胡同|灯市|街市|条街|市井|night market|alley/i,
-   '沿街走一遍，标出一处窄口、一个转角和一个远端地标。让店铺进深、招牌尺度、摊位背面和通行空间经得住回看。夜景灯光需要灯芯或其他可解释的来源。',
-   'Walk the street through a pinch point, a corner and a distant landmark. Resolve storefront depth, sign scale, stall backs and walking clearance. Give each pool of night light a source.'],
-  [/雪后|雪地|落雪|大雪|积雪|snow/i,
-   '积雪厚度跟随朝向、风影和坡度变化。核对檐下干区、压实脚印边缘与融水去向，白色亮部保留表面起伏。',
-   'Vary snow depth with exposure, shelter and slope. Check dry zones, compacted prints and meltwater paths. Preserve relief in the highlights.'],
-  [/盔甲|铠甲|武士|甲片|\b(?:armou?r|samurai)\b/i,
-   '沿肩、肘、腰把甲片和软衬分层。检查抬臂、屈肘时的滑移、绑带和遮盖关系。用有依据的年代与地区制式，避免拼凑相冲突的形制。',
-   'Layer plates and padding at shoulders, elbows and waist. Test sliding overlaps and strap tension on raised and bent arms. Keep fittings consistent with the documented period and place.'],
-  [/机械键盘|键帽|键盘|keyboard|keycap/i,
-   '分开键帽、轴心、定位板与外壳。检查大键稳定器、下压行程和键帽之间的间隙，侧视能看清各排高度变化。',
-   'Separate caps, switches, plate and case. Check stabilizers, downstroke and cap clearance. Show row profiles from the side.'],
-  [/低多边形|低模|低面数|卡通|绘本|二次元|风格化|low[ -]?poly|stylized|toon|storybook/i,
-   '保留有意的简化与色块。把面数优先用在剪影、转折和接触边，远看要能辨认姿态。用有限色阶区分表面，避免强行增加写实噪点。',
-   'Honor deliberate simplification. Spend faces on silhouette, plane breaks and contact edges. Check the pose at thumbnail scale. Separate surfaces with a restrained value range and avoid gratuitous photo noise.'],
-  [/微距|特写|拉近|近看|凑近|放大看|close[ -]?up|macro|up close/i,
-   '以最近观看距离反推倒角宽度和贴图覆盖。选一条轮廓、一处接缝和一条高光，原尺寸检查锯齿、重复纹和高光断裂。',
-   'Work backward from the closest view to choose bevel size and map coverage. Inspect a silhouette, seam and highlight at native resolution for aliasing, repeats and broken reflections.'],
-  [/夕阳|朝阳|落日|日出|黄昏|晨光|晨曦|sunset|sunrise|dawn|dusk|golden hour/i,
-   '先定低角度光源与投影方向，再平衡暖直射和天空回光。检查背光边缘、暗部材质和亮面色阶，避免全图统一染橙。',
-   'Set low sun and shadow direction. Balance warm direct light with skylight. Inspect rim light, shadow materials and highlight gradation without an overall orange tint.'],
-  [/blender|\.blend\b|bpy/i,
-   '在 Blender 中按资产和功能分集合，核对原点、缩放、修改器顺序与实例引用。保留可编辑版本，打包或相对引用依赖，重开 .blend 核对缺失贴图。',
-   'In Blender, organize collections by asset and function. Inspect origins, scale, modifier order and instance links. Keep an editable version, pack or relativize dependencies and reopen the .blend to check maps.'],
-  [/手机端|手机上|移动端|平板端|安卓|低配|mobile|android|iphone/i,
-   '在目标窄屏上验证一指旋转、双指缩放和复位。先减少不可见面、无效阴影和远景贴图开销，保持近景轮廓。没有真机时不要声称已测。',
-   'Test touch rotation, pinch zoom and reset on the target small screen. Reduce hidden geometry, unnecessary shadows and distant map cost before cutting nearby silhouettes. Report when no device test was possible.']
-];
-
-
-
-
-
-const excluded = /(?:不要|(?<!特|分|个|区|告|识|判|辨|性|类|离|级)别(?!墅)|不用|无需|不能|不准|先不|不(?:希望|想|要|需要|做|加|用)|去掉|禁止|取消|不做|没有|不加|不使用|\bno(?:t)?\s+|without\s+|avoid\s+|don't\s+|do not\s+)(?:(?![，。！？、；,.!?;\n]|只要|改成|但|而是|只想|想要|只做|只看|再做|先做|instead|but).){0,30}/gi;
-const stageOnly = /(?:不要|不许|别|不用|先不|暂不|不需要)(?:改动|动|改|修改|创建|生成|打开|新建)(?:原|已有|这个|我的|任何)?(?:工程|模型|源文件|文件)|先(?:分析|只看|评估).{0,12}(?:别做|不做)|(?:只|仅)(?:想|需要|希望)?(?:要|做|写|输出|帮我|先|给我|出|要你写)?(?:一[个份条版套])?(?:分析|反推|提示词|建议|方案)|(?:先|暂时)?(?:别|不要|不许|不用|不需|不)(?:动手|动|直接)?(?:做|改|建模|操作)(?:模型|工程|文件|了|[，。,.\s]|$)|\b(?:analysis only|plan only|prompt only|only (?:a |the )?prompt|only (?:write|analy[sz]e)|do not (?:edit|build|modify))\b/i;
-const noRender = /(?:不要|先不|别|不准|不许|禁止|不|暂缓|取消|无需|免|不用|不需要)[^，。！？,.!?\n]{0,7}(?:渲|出图|跑图)|\b(?:no|without|skip|never|don't|do not|avoid)\b.{0,18}(?:render|stills?)|暂不出片/i;
-const justOne = /(?:最多|仅|就|只|至多|上限|限).{0,9}(?:一|1)(?:张|帧)|(?:one|1) (?:test )?(?:still|render|frame)\b/i;
-const ownOnly = /(?:不|禁止|别|无需).{0,7}(?:联网|下载|外部素材|外部资产|外部资源)|仅用自有|只用我|离线制作|no (?:external|download)|only my assets|offline only/i;
-const customOnly = /(?:全|自己|全部)自建|(?:不要|禁止|不用|别用).{0,5}(?:现成|外部|网上的|第三方)模型|from scratch|no stock models/i;
-const noMotion = /(?:不要|别|不做|不用|无需|不需要|不加|禁止).{0,4}(?:动画|运镜|短片|运动)|只要静态|静态模型|\b(?:no animation|still only|static (?:model|only))\b/i;
-
-function matchRequest(key, text, fallback) {
-  return intents[key].find(([,re])=>re.test(text))?.[0] ?? fallback;
+const msg=key=>t(copybook[key]);
+function node(tag,text){
+  const part=document.createElement(tag);
+  if(text!==undefined)part.textContent=text;
+  return part;
 }
-function selectOpt(opts, key, fallback) {
-  const v=opts[key];
-  return v && v!=='auto' && Object.hasOwn(labels[key],v) ? v : fallback;
+function button(title,fn,style='link'){
+  const control=node('button',title);
+  control.className=style;
+  control.onclick=fn;
+  return control;
 }
-function readIntent(input, opts={}) {
-  const text=String(input??'').normalize('NFKC').trim().replace(/[’]/g,"'");
-  const positive=text.replace(excluded, ' ');
-  const inferred=matchRequest('stage',positive,'create');
-  const intentionallyPlayful=/(?:想|可以|要|故意|希望|做成|就|就像).{0,6}像玩具|像玩具一样|玩具般|toy[- ]like (?:style|aesthetic)|want .{0,25}look like a toy/i.test(positive);
-  const stage=selectOpt(opts,'stage',intentionallyPlayful?matchRequest('stage',positive.replace(/像玩具|looks? like a toy/gi,''),'create'):inferred);
-  const subject=selectOpt(opts,'subject',matchRequest('subject',positive,'general'));
-  let output=selectOpt(opts,'output',matchRequest('output',stage==='reverse'?positive.replace(/拆解(?:视频|运镜|镜头|短片)/g,'') : positive,'model'));
-  if (noMotion.test(text)&&output==='film') output='model';
-  const analysis=stage==='reverse'||stageOnly.test(text);
-  let render=selectOpt(opts,'render','none');
-  if (analysis||noRender.test(text)||output==='print') render='none';
-  if (render==='two'&&justOne.test(text)) render='one';
-  let source=selectOpt(opts,'source','rights');
-  if(ownOnly.test(text))source='own';
-  if(customOnly.test(text)&&source!=='own')source='original';
-  return {stage,subject,output,source,render,analysis,positive,intentionallyPlayful};
+function download(bytes,mime,name){
+  const url=URL.createObjectURL(new Blob([bytes],{type:mime}));
+  const link=node('a');
+  link.download=name;link.href=url;document.body.append(link);
+  link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),3000);
 }
-
-function timing(text, en) {
-  const s=text.match(/(\d+(?:\.\d+)?)\s*(?:秒|s(?:ec(?:ond)?s?)?\b)/i);
-  const rate=text.match(/(\d+(?:\.\d+)?)\s*(?:fps\b|帧每秒|帧\/秒|帧率)/i) || text.match(/(?:帧率|fps)\s*(?:为|是|=|:)?\s*(\d+(?:\.\d+)?)/i);
-  if(!s||!rate||!(+s[1]>0&&+rate[1]>0&&+s[1]<1e6&&+rate[1]<1000))return '';
-  const n=Math.round(+s[1]*+rate[1]);
-  if(!n)return '';
-  return en?'For the '+s[1]+' s segment at '+rate[1]+' fps, plan '+n+' frames ('+(n/rate[1]).toFixed(3)+' s).':
-    '按 '+s[1]+' 秒、'+rate[1]+' fps 核算该段共 '+n+' 帧，取整后时长 '+(n/rate[1]).toFixed(3)+' 秒。';
+function saveSkill(){
+  download(Uint8Array.from(atob(archive),c=>c.charCodeAt(0)),'application/zip',skillFile);
 }
-function compose(input, opts={}) {
-  const brief=String(input??'').trim();
-  if (!brief) throw new Error('EMPTY_INPUT');
-  if(brief.length>5000)throw new Error('INPUT_TOO_LONG');
-  const meta=readIntent(brief,opts);
-  const {positive,stage,subject,output,render,source,analysis}=meta;
-  const en=opts.lang==='en', lang=en?'en':'zh', compact=opts.length==='short';
-  const tr=(zh,eng)=>en?eng:zh;
-  const t=pair=>pick(pair,lang);
-  const detailText=meta.intentionallyPlayful?positive.replace(/像玩具|looks? like a toy/gi,''):positive;
-  const rules=[...probes,...additions].filter(([re])=>re.test(detailText));
-  const specialty=specializations.find(([kind,re])=>kind===subject&&re.test(positive));
-  const lines=[];
-  const add=(title,...parts)=>{
-    const body=parts.filter(Boolean).join('\n');
-    if (body) lines.push(title+'\n'+body);
-  };
-  add(tr('我的需求','Request'),brief);
-  const areas=specialty?specialty[en?3:2]:t(subjects[subject]);
-  const scene=['world','arch'].includes(subject);
-  const form=output==='walk' && !scene && !/漫游|走进|步行|第一人称|walkthrough/i.test(positive)
-    ? tr('交付可操作的模型查看器。以主体为旋转中心，检查缩放上下限、近裁面、拖动或触控、部件选中和复位。核对透明排序、轮廓跳变及目标设备的帧时。','Deliver a working viewer. Orbit the subject and check zoom limits, near clipping, drag or touch, part selection and reset. Check transparency, silhouette popping and frame times on the target device.')
-    : t(outputs[output]);
-  const lead=s=>s.match(/^[\s\S]*?(?:。|\.(?= |$))/)?.[0]||s;
-  const suggestions=rules.slice(0,compact?3:8).map(p=>'• '+(compact?lead(p[en?2:1]):p[en?2:1]));
-  const alsoMotion=output!=='film'&&output!=='print'&&!noMotion.test(brief)&&/动画|短片|运镜|摄影机运动|animate|animation|film\b/i.test(positive);
-  const extraMotion=alsoMotion ? tr('另保留可编辑动作轨道。核对起幅、接触、行程极值与落幅。','Include editable tracks. Check opening, contact, travel limits and ending poses.'):'';
-  const framePlan=output!=='print'?timing(positive,en):'';
-  const limit=render==='none'
-    ? tr('本轮不出渲染帧。用已有图片、几何数据和允许的视口检查，未验证的最终画质单独标注。','Do not render new frames. Use existing images, geometry and permitted viewport checks. Mark unverified final appearance.')
-    : tr('同一项目累计最多试渲'+(render==='one'?'一张':'两张')+'静帧，须已获授权。扣除已有试帧和返修帧，余量不明则不渲染。','Allow at most '+(render==='one'?'one test still':'two test stills')+' over the entire project if authorized. Count prior attempts and revisions. If the remaining allowance is unknown, skip rendering.');
-  const material={
-    rights:tr('仅使用有权使用的素材，记录外部资产来源、许可和修改。','Use authorized assets and document their sources, terms and changes.'),
-    original:tr('主体与配景网格全部自建，仅用有权使用的纹理。','Build all meshes from scratch. Use authorized textures only.'),
-    own:tr('只用自行建模、程序材质和我有权提供的素材，不联网取材。','Use only original geometry, procedural materials and authorized inputs I provide. No external downloads.')
-  }[source];
-  const policy=tr('服从原要求中更严格的限制。未经明确授权，不上传工程、不批量渲染或导出视频、不租机、不付费。','Respect stricter project limits. No uploads, batch rendering, video exports, rentals or spending without explicit permission.');
-  if(stage==='reverse'){
-    add(tr('研究边界','Scope'),t(stages.reverse));
-    if(compact){
-      add(tr('交付文字','Text only'),
-        tr('按时间段列出可见事实、可能的运镜、转场依据和不确定处。根据新题材改写一条镜头提示词和一条建模提示词。不要创建工程、渲染或上传文件。','List visible facts, possible camera moves, transitions and uncertainty by time range. Write original camera and modeling prompts for the new subject. Do not build, render or upload files.'),
-        lead(areas),...suggestions,material);
-      return {text:lines.join('\n\n'),meta};
-    }
-    add(tr('逐段观察','Evidence by shot'),
-      tr('先确认能实际打开的片段、时长、画幅、帧率和声音。按起幅、关键变化、落幅取样，跨切点核对相邻帧。仅有截图时标出未知区间。','Verify accessible clips, duration, aspect, frame rate and sound. Sample openings, key changes and endings. Check both sides of cuts. Mark gaps when given screenshots.'),
-      tr('每段写出时间段、能看见的事实、可能的镜头动机、可移植的制作方法和复查办法。用近远景的相对位移区别相机移动与变焦，不能确定就保留多种解释。','For each segment give time range, observations, likely motivation, transferable technique and a verification step. Use parallax to distinguish camera travel from zoom. Preserve uncertainty.'));
-    add(tr('转译为新题材','Translation to a new subject'),
-      tr('提炼观察顺序和节奏，让新题材自身的因果关系触发每次转场。另定主体、造型、情节与构图。以下要点只用于撰写后续指令。','Extract the rhythm and viewing order. Give each transition a cause in the new subject. Devise an original design, narrative and composition. Apply the following only to the proposed brief.'),
-      areas,...suggestions, output==='model'?'':form,material);
-    add(tr('只交付文字','Text deliverables only'),tr('交付观察表和两段可直接复制的提示词。第一段写视觉与镜头，第二段写建模、空间、装配与验收。说明还缺什么证据。本轮不要搭建工程、渲染或调用外部服务。','Deliver an evidence table and two copy-ready prompts. Cover art direction and camera in one, geometry, space, assembly and checks in the other. List missing evidence. Do not build, render or call an external service.'));
-    return {text:lines.join('\n\n'),meta};
-  }
-  if(analysis){
-    add(tr('只交付文字','Text only'),tr(
-      '只写一份可直接交给建模人员的制作方案。本轮不创建或修改文件，不建模、不渲染、不上传，也不调用外部服务。以下要求用于写方案，请始终使用将来时。',
-      'Deliver a written production plan for a modeler. Do not create or edit files, model, render, upload or use external services. Present the requirements below as proposed future work.'));
-    add(tr('方案重点','Plan focus'),...suggestions,
-      tr('结合实际可用的参考，列出已知条件和需要推定的尺寸。写清几何构造、材质与光源、最近观察位置和可复查的验收标准。','List available evidence and assumptions about size. Specify geometry, materials, light sources, closest view and measurable checks.'),
-      stage==='repair'&&tr('先列需要保护的部分、疑似原因和每个问题的同机位对照办法。','Identify what must stay unchanged, likely causes and a matched-view comparison for each issue.'),
-      stage==='look'&&tr('说明如何用同一条高光分别验证表面法线、粗糙度与透射。','Describe how the same highlight could test normals, roughness and transmission.'),
-      compact?lead(areas):areas);
-    add(tr('后续制作规格','For future production'),compact?lead(form):form,framePlan,extraMotion,material,
-      tr('列出待确认条件和可能失败的检查项，不得声称已经完成制作。','List open questions and possible failure cases. Make no claim that production has begun.'));
-    return {text:lines.join('\n\n'),meta};
-  }
-  if (compact) {
-    add(t(labels.stage[stage])+' · '+t(labels.output[output]),lead(t(stages[stage])),
-      specialty?areas:lead(areas),...suggestions,
-      tr('用真实几何保证轮廓、遮挡和视差，检查相接处的厚度、间隙与法线，侧光下复核材质差异。','Model silhouette, occlusion and parallax in real geometry. Inspect thickness, clearance and normals at joins and compare materials under side light.'),
-      output==='model'?'':form,framePlan,extraMotion);
-    add(tr('验收和限制','Checks and limits'),
-      tr('保留原件，用主视、最近和背面三处复查，区分实测与未验证项。保留可编辑工程与依赖说明。','Preserve originals. Check main, close and rear views. Label unverified claims. Keep editable files and dependency notes.'),
-      material,limit,policy);
-    return {text:lines.join('\n\n'),meta};
-  }
-  add(tr('针对这次需求','Specific checks'),...suggestions);
-  add(t(labels.stage[stage]),t(stages[stage]));
-  add(tr('造型与结构','Shape and construction'),areas,
-    tr('统一单位，列一项尺寸依据和两组可交叉核对的比例。先做全局白模，再选最难的连接做样件。检查负空间、厚度、支承、倒角、穿插、重面和法线，再扩展到完整范围。','Set units, one reference dimension and two proportional checks. Block out the full scene, prototype the hardest connection, then inspect negative space, thickness, support, bevels, intersections, duplicate faces and normals. Propagate the result across the requested scope.'),
-    tr('凡影响轮廓、视差、投影或关键反射的结构，用真实空间几何表现。禁止用整景图片、平面推拉或生成视频代替主体。','Use spatial geometry where silhouette, parallax, shadows or key reflections depend on it. Do not substitute scene images, flat image moves or generated video for the subject.'));
-  if (output==='print'){
-    add(tr('几何与工艺','Geometry and process'),tr(
-      '按制造尺寸检查真实壁厚、盲孔、孤立壳体和相邻零件的干涉。仅有纹理或法线表现的细节不会出现在实体上。分别保留展示网格与制造网格，标记所有修改过的配合面。',
-      'Inspect physical wall thickness, blind holes, isolated shells and part interference at fabrication scale. Texture and normal detail will not transfer to a print. Separate display and fabrication meshes. Mark modified mating faces.'));
-  } else add(tr('材质与照明','Materials and lighting'),
-    tr('沿用指定风格。先用中性侧光检查两种相邻表面，再换目标光。分开控制本色、粗糙度、法线和必要的透射。纹理沿制造或生长方向排列，记录每次重复的实际宽度。磨损必须能追溯到接触、日晒或水迹，保留完好区。','Preserve the intended style. Compare two adjacent materials under neutral raking light and the target light. Separate base color, roughness, normals and any transmission. Align texture with manufacture or growth, record physical repeat width, and limit wear to actual contact or exposure.'),
-    tr('交代主光、暗部回光和反射来源，前中后景保留可读的尺度参照。保持核心细节清晰，不借强景深、过曝、浓雾或过度降噪掩盖瑕疵。','Motivate the key, bounce and reflections. Keep readable scale cues across depth. Preserve focus on the critical detail. Avoid hiding errors with blur, clipping, fog or denoising.'));
-  add(t(labels.output[output]),form,framePlan,extraMotion);
-  add(tr('验收与交付','Verification and delivery'),
-    output==='print'?tr('保留原件。交付带单位说明和尺寸校验的可编辑源模型、分件文件、装配方向与未试打项。复查切片中的薄壁与底层。','Preserve originals. Supply editable models, part files, units, dimensions, assembly directions and untested items. Recheck thin walls and first layers in the slicer.'):tr('保留原件。设主视、最近和侧后三个检查位。关闭材质检查接合与着地，再在目标画幅检查一处材料交界。选同一对顶点记录实际间距和不同机位上的像素跨度。投影数据不能代替原图检查。','Preserve originals. Check the main, closest and reverse angles. Inspect joins and grounding in clay, then a material boundary at target size. Record one vertex pair’s spatial separation and pixel span across views. Validate the actual image independently.'),
-    tr('主动找出最易穿帮的一处。记录对象、机位、问题、修复动作和同条件复查结果。区分实测、估算与未验证。交付可编辑源文件、依赖清单和复现步骤，独立重开检查。工具受限时写明实际做到哪一步，不能把方案说成成品。','Find the weakest spot and record object, view, problem, fix and a matched recheck. Separate measured, estimated and unverified results. Deliver editable files, dependencies and reproduction steps. Reopen independently. Report limits and actual progress honestly.'));
-  add(tr('工作限制','Boundaries'),material,limit,policy);
-  return {text:lines.join('\n\n'),meta};
+function tell(text,error=false){
+  $('feedback').hidden=!text;
+  $('feedback').className=error?'bad':'';
+  $('feedback').textContent=text;
 }
-
-
-
-
-const $ = id=>document.getElementById(id);
-const makeNode = (tag, value)=>{
-  const node = document.createElement(tag);
-  if(value != null) node.textContent = value;
-  return node;
-};
-const copybook = {
-  title:['MeshBrief · 把一句话变成 3D 建模提示词','MeshBrief · 3D modeling prompts in plain language'],
-  lang:['EN','中文'], help:['使用说明','How to use'],
-  h1:['把想法变成','Your idea, in a'],
-  h2:['3D 建模提示词','3D modeling prompt'],
-  subtitle:['用自己的话说说想做什么。自动补全结构、材质、镜头和验收要求，复制后就能交给建模助手。','Describe what you want to make. Get a copy-ready brief with geometry, materials, camera angles and practical checks.'],
-  question:['描述你的建模需求','Describe your model or project'],
-  placeholder:['比如，我想做一座暴雨里的海上灯塔，拉近能看清透镜边缘和玻璃上的水痕……','Try a lighthouse in a storm. Up close, I want to see the edge of the lens and water streaks on the glass…'],
-  options:['调整要求','Settings'],generate:['生成提示词','Create prompt'],
-  try:['试一试','Try one'],all:['全部示例','All examples'],
-  lens:['镜头拆解示意','Lens assembly'],use:['试用示例','Try example'],
-  open:['拆开','Explode'],closed:['合拢','Assemble'],range:['调整镜头零件间距','Lens part spacing'],
-  result:['建模提示词','Your prompt'],back:['关闭提示词','Close prompt'],
-  short:['简洁','Short'],full:['完整','Full'],
-  txt:['下载 TXT','Save TXT'],copy:['复制提示词','Copy prompt'],copied:['已复制','Copied'],
-  manual:['已选中提示词，请按 ⌘/Ctrl + C 或长按复制。','Text selected. Press ⌘/Ctrl + C or touch and hold to copy.'],
-  privacy:['本地生成，输入不上传','Private, runs locally'],offline:['下载离线版','Download offline'],
-  local:['离线版 · v1.0','Offline · v1.0'],
-  close:['关闭','Close'],clear:['清空输入','Clear text'],restore:['撤销替换','Restore my text'],
-  settings:['调整生成要求','Prompt settings'],reset:['恢复默认','Use defaults'],apply:['应用设置','Apply settings'],
-  stage:['工作阶段','Task'],subject:['建模对象','Subject'],output:['交付形式','Output'],source:['素材范围','Assets'],render:['试渲上限','Test renders'],
-  tip:['留在「自动识别」即可按原话判断。设置只改变提示词，原话里更严格的限制会保留。','Leave fields on Automatic to follow your words. These settings only change the text. Stricter limits in your description take priority.'],
-  cards:['选择一个示例','Pick an example'],
-  error:['先写一句你想做的模型，或直接选一个示例。','Describe what you want to model, or choose an example.'],
-  tooLong:['请将描述缩短至 5000 字符以内。','Shorten the description to 5,000 characters.'],
-  hotkey:['按 ⌘ 或 Ctrl + 回车生成','Press ⌘ or Ctrl + Enter to generate'],
-  ready:['提示词已生成','Prompt ready']
-};
-const guide=[
-  [['01　说出你在意的细节','01　Name one detail you care about'],
-   ['可以从一句话开始。例如「整座山村看起来像玩具，想从茶园走到任何一户门前」。也可以补上软件、用途、最近观看距离和限制。按 ⌘ / Ctrl + 回车即可生成。','Start with “My village looks like a toy. Let me walk from the tea field to any doorstep.” Add your tools, intended use, closest view or limits. Press ⌘ / Ctrl + Enter.']],
-  [['02　看看它理解了什么','02　Review the interpretation'],
-   ['提示词上方列出任务、对象和交付形式。点这行字即可纠正判断。默认不安排试渲。涉及分析视频或只写方案时，提示词会保留文字交付的边界。','Check the task, subject and output above the prompt. Click that line to make corrections. Test renders default to zero. Video studies and planning-only requests stay text-only.']],
-  [['03　带着提示词去建模','03　Take it to your modeling tool'],
-   ['复制后，连同有权使用的参考资料或工程副本交给能操作三维软件的助手，也可以照着清单自己做。返修时再描述具体破绽，比较同角度的变化。','Use the prompt with a 3D-capable assistant and authorized references or a project copy. You can also work through it yourself. For revisions, describe a visible problem and compare matched viewpoints.']],
-  [['关于本地生成','Local generation'],
-   ['MeshBrief 在浏览器中用中英文关键词和规则拼合制作要求。它不读取视频、不生成模型、不上传输入，也不需要 API 密钥。切换语言只改变界面和模板，保留你的原话。刷新前请复制或下载结果。','MeshBrief uses local Chinese and English rules to assemble instructions. It does not inspect video, build models or upload input. No API key is required. Language changes affect templates and labels, preserving your wording. Save before refreshing.']]
-];
-const params = new URLSearchParams(location.search);
-let lang = ['zh','en'].includes(params.get('lang')) ? params.get('lang') :
-  (/^zh/i.test(navigator.language)?'zh':'en');
-const tr = p=>pick(p,lang), msg = k=>tr(copybook[k]);
-const initial = ()=>({stage:'auto',subject:'auto',output:'auto',render:'none',source:'rights'});
-let options = initial(), variant='full', active=null, previous=null, current='', feedback=0;
-const samples = new Map(examples.map(ex=>[ex[0],ex]));
-const editor=$('request'),result=$('result'),preview=$('preview');
-function label(id, key){
-  $(id).setAttribute('aria-label',msg(key));
-  $(id).title=msg(key);
-}
-function localize(){
-  document.documentElement.lang=lang==='zh'?'zh-CN':'en';
-  document.title=msg('title');
-  document.querySelectorAll('[data-k]').forEach(el=>el.textContent=msg(el.dataset.k));
-  document.querySelectorAll('#quick [data-sample]').forEach(el=>el.textContent=tr(samples.get(el.dataset.sample)[1]));
-  for(const key of ['clear','close','back']) label(key,key);
-  label('spread','range');
-  $('make').title=msg('hotkey');
-  $('detected').title=msg('options');
-  editor.placeholder=msg('placeholder');
-  if(location.protocol==='file:'){
-    $('offline').removeAttribute('href');
-    $('offline').querySelector('svg').style.display='none';
-    $('offline').querySelector('span').textContent=msg('local');
-  }
-  $('warning').hidden=true;
-}
-function setCount(){
-  const n=Object.keys(options).filter(k=>options[k]!==initial()[k]).length;
-  $('count').hidden=!n;
-  $('count').textContent=n;
-}
-function clearFeedback(){
-  clearTimeout(feedback);
-  $('copy-note').hidden=true;
-  $('copy').querySelector('span').textContent=msg('copy');
-  $('copy').querySelector('use').setAttribute('href','#duplicate');
-}
-function hide(){
-  current='';
-  clearFeedback();
-  result.hidden=true;
-  $('diagram').hidden=false;
-  $('status').textContent='';
-  preview.replaceChildren();
-  $('tags').textContent='';
-}
-function refresh(){
-  $('warning').hidden=true;
-  $('clear').hidden=!editor.value;
-  $('restore').hidden=!previous;
-  setCount();
-}
-function show(move=false){
-  const brief=editor.value.trim();
-  refresh();
-  if(!brief||brief.length>5000){
-    hide();
-    $('warning').textContent=msg(brief?'tooLong':'error');
-    $('warning').hidden=false;
-    editor.focus();
-    return;
-  }
-  const {text,meta}=compose(brief,{...options,lang,length:variant});
-  current=text;
-  clearFeedback();
-  $('tags').textContent=['stage','subject','output'].map(k=>tr(labels[k][meta[k]])).join('  ·  ');
-  for(const v of ['full','short']) $(v).setAttribute('aria-pressed',String(v===variant));
-  // Render the original request as one text node, even if it contains headings or HTML.
-  preview.replaceChildren();
-  const appendSection=(title,body)=>{
-    preview.append(makeNode('strong',title),makeNode('p',body));
-  };
-  const first=text.indexOf('\n');
-  appendSection(text.slice(0,first),brief);
-  for(const section of text.slice(first+1+brief.length).trimStart().split('\n\n')){
-    const e=section.indexOf('\n');
-    if(e>0)appendSection(section.slice(0,e),section.slice(e+1));
-  }
-  $('diagram').hidden=true;
-  result.hidden=false;
-  preview.scrollTop=0;
-  $('status').textContent=msg('ready')+' · '+$('tags').textContent;
-  if(move){
-    $('rt').focus({preventScroll:true});
-    if(matchMedia('(max-width:830px)').matches)$('viewer').scrollIntoView({block:'start'});
-    else if(result.getBoundingClientRect().bottom>innerHeight)result.scrollIntoView({block:'nearest'});
-  }
-}
-function remember(){
-  if(editor.value.trim() && !active)previous={text:editor.value,options:{...options},shown:!result.hidden};
-}
-function useSample(id, move=true){
-  if(!samples.has(id))return;
-  remember();
-  active=id;
-  editor.value=tr(samples.get(id)[2]);
-  editor.scrollTop=0;
-  options=initial();
-  show(move);
-}
-function fillSettings(values){
-  $('fields').replaceChildren();
-  for (const key of Object.keys(values)){
-    const row=makeNode('label',msg(key)),select=makeNode('select');
-    select.name=key;
-    for(const [value, pair] of Object.entries(labels[key]))select.add(new Option(tr(pair),value));
-    select.value=values[key];
-    row.append(select);
-    $('fields').append(row);
-  }
-}
-function modal(id){
-  $('dialog-title').textContent=msg(id);
-  for(const panel of ['help','cards','settings'])$(panel).hidden=id!==panel;
-  if(id==='cards'){
-    $('cards').replaceChildren();
-    examples.forEach(([key,title,desc],i)=>{
-      const card=makeNode('button');
-      card.append(makeNode('b',String(i+1).padStart(2,'0')),tr(title),makeNode('p',tr(desc)));
-      card.addEventListener('click',()=>{$('dialog').close();useSample(key)});
-      $('cards').append(card);
-    });
-  }
-  if(id==='settings')fillSettings(options);
-  if(id==='help'){
-    $('help').replaceChildren();
-    for(const [title,body] of guide)$('help').append(makeNode('h3',tr(title)),makeNode('p',tr(body)));
-  }
-  $('dialog').showModal();
+function dialog(section,title){
+  $('heading').textContent=msg(title);
+  for(const id of ['guide','catalog','fallback'])$(id).hidden=id!==section;
+  $('dialog').className=section==='catalog'?'wide':'';
+  if(!$('dialog').open)$('dialog').showModal();
   $('dialog').scrollTop=0;
 }
+async function copy(text,ok){
+  try{await navigator.clipboard.writeText(text);ok();return}catch{}
+  const box=node('textarea');
+  box.value=text;box.className='sr';
+  ($('dialog').open?$('dialog'):document.body).append(box);
+  box.select();
+  let success=false;
+  try{success=document.execCommand('copy')}catch{}
+  box.remove();
+  if(success)ok();
+  else{
+    dialog('fallback','fallback');
+    $('fallback').value=text;
+    $('fallback').focus();
+    $('fallback').select();
+  }
+}
+function lenses(){
+  const choice=cases[0].views[side];
+  $('toggle').replaceChildren(...cases[0].views.map((v,i)=>{
+    const control=button(t(v.label),()=>{side=i;lenses();$('toggle').children[i].focus({preventScroll:true})},'');
+    control.setAttribute('aria-pressed',String(side===i));
+    return control;
+  }));
+  document.querySelectorAll('#art [data-pos]').forEach(part=>{
+    const x=part.dataset.pos.split(',')[side];
+    part.style.transform='translateX('+x+'px)';
+  });
+  document.querySelector('#art .leaders').style.opacity=String(1-side);
+  $('quote').textContent=t(choice.request);
+  $('specific').textContent=side?
+    pick('对焦环凸棱磨亮，槽底保留消光漆。转动整支镜头，看磨痕是否跟着窄反光显现。','Polish the focus ring ridges but preserve paint in the grooves. Rotate the lens to reveal wear in a moving reflection.'):
+    pick('移开前镜组，转动拨环。光圈半开时，斜看叶片是否依然搭接。','Remove the front group and turn the actuator. At half aperture, inspect the blade overlap from a shallow angle.');
+}
+function catalog(id){
+  const current=cases.find(c=>c.id===id)||cases[0];
+  $('tabs').replaceChildren(...cases.map(c=>{
+    const tab=button(t(c.label),()=>{catalog(c.id);$('tabs').children[cases.indexOf(c)].focus({preventScroll:true})},'');
+    tab.setAttribute('aria-pressed',String(c===current));
+    return tab;
+  }));
+  $('pair').replaceChildren(...current.views.map((item,i)=>{
+    const article=node('article');
+    const b=button(pick('复制示例提示词','Copy example'),()=>copy(t(item.body),()=>{b.textContent=msg('done')}));
+    article.append(node('small',(i?'B　':'A　')+t(item.label)),node('h3',t(item.request)),node('p',t(item.body)),b);
+    return article;
+  }));
+  dialog('catalog','catalog');
+}
+function guide(which){
+  const section=$('guide');
+  section.replaceChildren();
+  const add=(title,desc)=>section.append(node('h3',title),node('p',desc));
+  if(which==='install'){
+    add(pick('1　解压 Skill','1　Unzip the skill'),
+      pick('解压后找到直接包含 SKILL.md 的 meshbrief 文件夹。保留里面的 agents 和 references 目录。','Find the meshbrief folder that directly contains SKILL.md. Keep the agents and references directories inside it.'));
+    add(pick('2　放到 Codex 的技能目录','2　Put it in your Codex skills directory'),
+      pick('把整个 meshbrief 文件夹放进你的技能目录。默认路径如下，若自定义了 CODEX_HOME 就使用其下的 skills 文件夹。','Copy the entire meshbrief folder into your skills directory. Use the paths below or the skills folder under your custom CODEX_HOME.'));
+    section.append(node('code','macOS / Linux    ~/.codex/skills/meshbrief/\nWindows          %USERPROFILE%\\.codex\\skills\\meshbrief\\'));
+    add(pick('3　新建会话并发送一句话','3　Start a new chat'),
+      pick('如果列表里还没有这个技能，重新打开 Codex 并确认没有多套一层同名目录。其他 Agent 请按其技能目录规范安装。','If the skill is missing, reopen Codex and check for an extra nested folder. For other agents, follow their skill folder convention.'));
+    section.append(node('code','$meshbrief '+($('idea').value.trim()||t(cases[1].views[0].request))));
+    section.append(button(msg('get'),saveSkill,'primary'));
+  }else if(which==='manual'){
+    add(pick('临时交给你的 AI 助手','Use it for one conversation'),
+      pick('下载下方的文字说明，作为参考文件附到你信任的助手里，再把需求发给它。这份文件含技能的写作方法，不含你的输入。','Attach the following guide as a reference file in your preferred assistant. Then send your idea. The guide contains the skill instructions without your input.'));
+    section.append(button(pick('下载说明文件 .md','Download guide .md'),()=>download(handbook,'text/markdown;charset=utf-8','MeshBrief-guide.md'),'primary'));
+    const request=pick('请用附件 MeshBrief-guide.md 的方法，直接给出这件作品的专属建模指令。','Use the attached MeshBrief-guide.md to write the final, project-specific modeling prompt.')+'\n'+($('idea').value.trim()||t(cases[1].views[0].request));
+    section.append(node('code',request));
+    const b=button(msg('go'),()=>copy(request,()=>b.textContent=msg('done')));section.append(b);
+    section.append(node('p',pick('只向你认可的服务提交资料。生成可能占用该助手的额度。','Use a trusted service. Its normal usage limits and charges may apply.')));
+  }else{
+    add(pick('网页里直接生成','Generate inside your own browser'),
+      pick('Studio 是可选的本机网页。它需要 Node.js 22.15 或更新版本，以及你已有的模型接口。它不会下载模型。','Studio is an optional web app you run on your computer. Bring Node.js 22.15+ and a Chat Completions endpoint. No models are downloaded.'));
+    add(pick('由你选择服务','Choose your service'),
+      pick('解压后按 studio/README.md 配置。密钥只交给你启动的本地进程。点击生成时，需求与技能说明会发给指定服务，可能计费。','Follow studio/README.md. Keep any key in the local server environment. Generating sends your input and skill guidance to the selected service and may incur charges.'));
+    const a=node('a',pick('下载 Studio .zip','Get Studio .zip'));
+    a.className='primary';a.href=releases+'meshbrief-studio.zip';section.append(a);
+    const b=node('a',pick('查看配置说明 ↗','Read setup instructions ↗'));b.href=base+'/blob/main/studio/README.md';b.target='_blank';b.rel='noopener noreferrer';b.className='link';section.append(b);
+  }
+  dialog('guide',which);
+}
+function refresh(){
+  document.title=msg('title');
+  document.documentElement.lang=lang==='zh'?'zh-CN':'en';
+  document.querySelectorAll('[data-k]').forEach(el=>el.textContent=msg(el.dataset.k));
+  $('idea').placeholder=msg('placeholder');
+  for(const id of ['close','return'])$(id).setAttribute('aria-label',msg('close'));
+  $('legacy').href=location.protocol==='file:'?releases+'MeshBrief-checklist.html':studio?base+'/releases/download/v2.0.0/MeshBrief-checklist.html':'./checklist.html?lang='+lang;
+  if(studio){
+    $('edition').textContent='Studio';
+    $('download').hidden=true;
+    $('manual').hidden=true;
+    $('go').textContent=running?msg('stop'):msg('direct');
+    $('chip').textContent='Studio';
+    $('submit').querySelector('use').setAttribute('href','#arrow');
+    $('intro').textContent=pick('写下模型的用途、场景或遇到的问题。由你配置的模型读取建模 Skill，直接生成这次的制作指令。','Describe the project or problem. Your configured model uses the skill to write this specific brief.');
+    $('info').textContent=pick('点击生成会将描述和技能说明发送至 ','Generating sends your idea and the skill to ')+originName+pick('，可能产生费用。',' and may incur fees.');
+    $('privacy').textContent=pick('本机页面 · 只向指定模型提交请求','Local interface · Uses your chosen endpoint');
+    $('studio').textContent=msg('install');
+  }
+  lenses();
+}
+function reset(){
+  cached='';lastIdea='';lastLanguage='';
+  $('result').hidden=true;
+  $('featured').hidden=false;
+  $('preview').textContent='';
+  $('copy').querySelector('span').textContent=msg('copy');
+  tell('');
+}
+async function submit(){
+  if(running){running.abort();return}
+  const idea=$('idea').value.trim();
+  if(!idea){
+    tell(msg('empty'),true);
+    $('idea').focus();
+    return;
+  }
+  if(!studio){
+    return copy('$meshbrief '+idea,()=>tell(pick('已复制。请粘贴到已安装该技能的 Codex 会话，发送后由 Agent 生成。','Copied. Send this in a Codex chat with the skill installed. Your agent will write the prompt.')));
+  }
+  if(cached&&lastIdea===idea&&lastLanguage===lang){$('result').scrollIntoView({block:'nearest'});return}
+  reset();
+  const token=new AbortController();
+  running=token;
+  $('idea').readOnly=true;
+  $('language').disabled=true;
+  $('go').textContent=msg('stop');
+  tell(pick('正在等待指定模型返回，取消不一定会停止计费。','Waiting for your model. Cancellation may not stop billing.'));
+  try{
+    const data=await requestStudio(idea,lang,token.signal);
+    if(typeof data.text!=='string'||!data.text.trim()||token.signal.aborted)throw Error();
+    cached=data.text;lastIdea=idea;lastLanguage=lang;
+    $('preview').textContent=cached;
+    $('featured').hidden=true;
+    $('result').hidden=false;
+    $('preview').scrollTop=0;
+    if(matchMedia('(max-width:840px)').matches)$('result').scrollIntoView({block:'start'});
+    tell(pick('已收到模型回复。请核对关键要求。','Prompt received. Review the important constraints.'));
+  }catch{
+    tell(token.signal.aborted?pick('已取消等待。','Stopped waiting.'):pick('没有收到完整指令。请检查模型名称、地址、额度和输出限制。没有自动重试。','No complete prompt. Check the endpoint, model name, quota and output limit. No retry was made.'),true);
+  }finally{
+    running=null;$('idea').readOnly=false;$('language').disabled=false;$('go').textContent=msg('direct');
+  }
+}
+$('get').onclick=()=>{saveSkill();guide('install')};
+$('manual').onclick=()=>guide('manual');
+$('how').onclick=()=>guide('install');
+$('studio').onclick=()=>guide(studio?'install':'model');
+$('examples').onclick=()=>catalog('chair');
+$('detail').onclick=()=>catalog('aperture');
 $('close').onclick=()=>$('dialog').close();
 $('dialog').onclick=e=>{
   if(e.target!==$('dialog'))return;
-  const rect=e.target.getBoundingClientRect();
-  if(e.clientX<rect.left||e.clientY<rect.top||e.clientX>rect.right||e.clientY>rect.bottom)e.target.close();
+  const r=e.target.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close();
 };
-$('how').onclick=()=>modal('help');
-$('library').onclick=()=>modal('cards');
-$('tune').onclick=$('detected').onclick=()=>modal('settings');
-$('reset').onclick=()=>fillSettings(initial());
-$('apply').onclick=()=>{
-  $('fields').querySelectorAll('select').forEach(s=>options[s.name]=s.value);
-  $('dialog').close();
-  refresh();
-  if(editor.value.trim())show(true);
-};
-$('make').onclick=()=>show(true);
-document.querySelectorAll('[data-sample]').forEach(button=>button.onclick=()=>useSample(button.dataset.sample));
-editor.oninput=()=>{
-  active=null;
-  hide();
-  refresh();
-};
-editor.addEventListener('keydown',event=>{
-  if((event.metaKey||event.ctrlKey)&&event.key==='Enter'&&!event.isComposing){
-    event.preventDefault();
-    show(true);
-  }
-});
 $('language').onclick=()=>{
   lang=lang==='en'?'zh':'en';
-  if(active)editor.value=tr(samples.get(active)[2]);
-  localize();
-  if(!result.hidden)show();
-};
-$('clear').onclick=()=>{
-  remember();
-  active=null;
-  editor.value='';
-  hide();refresh();
-  editor.focus();
-};
-$('restore').onclick=()=>{
-  if(!previous)return;
-  const restore=previous;
-  previous=active?null:{text:editor.value,options:{...options},shown:!result.hidden};
-  if(!previous?.text)previous=null;
-  active=null;
-  editor.value=restore.text;
-  options=restore.options;
+  if(!cached)tell('');
+  else tell(lang!==lastLanguage?pick('已切换语言。点击生成将发起新请求。','Language changed. Generate again to send a new request.'):pick('已保留原回复。','Original reply preserved.'));
   refresh();
-  if(restore.shown)show(true);
-  else {hide();editor.focus()}
 };
-$('back').onclick=()=>{
-  hide();editor.focus();
+$('idea').addEventListener('input',reset);
+$('submit').onclick=submit;
+$('idea').onkeydown=e=>{
+  if(!studio&&!e.isComposing&&(e.metaKey||e.ctrlKey)&&e.key==='Enter'){e.preventDefault();submit()}
 };
-for(const v of ['full','short'])$(v).onclick=()=>{variant=v;show()};
-$('save').onclick=()=>{
-  if(!current)return;
-  const url=URL.createObjectURL(new Blob([current+'\n'],{type:'text/plain;charset=utf-8'}));
-  const a=makeNode('a');
-  a.href=url;a.download='MeshBrief-'+lang+'.txt';
-  document.body.append(a);
-  a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),2500);
-};
-$('copy').onclick=async()=>{
-  if(!current)return;
-  const text=current;
-  let success=false;
-  try{await navigator.clipboard.writeText(text);success=true}catch{}
-  if(text!==current)return;
-  if(!success){
-    const area=makeNode('textarea');
-    area.value=text;
-    area.readOnly=true;
-    area.className='sr';
-    document.body.append(area);
-    area.select();
-    try{success=document.execCommand('copy')}catch{}
-    area.remove();
-  }
-  if(success){
-    $('copy').querySelector('use').setAttribute('href','#check');
-    $('copy').querySelector('span').textContent=msg('copied');
-    $('status').textContent=msg('copied');
-    clearTimeout(feedback);
-    feedback=setTimeout(clearFeedback,2100);
-  } else{
-    const range=document.createRange();
-    range.selectNodeContents(preview);
-    getSelection().removeAllRanges();
-    getSelection().addRange(range);
-    $('copy-note').textContent=msg('manual');
-    $('copy-note').hidden=false;
-  }
-};
-function spreadLens(value){
-  const ratio=Number(value)/100;
-  $('spread').value=value;
-  $('spread').style.setProperty('--v',value+'%');
-  document.querySelectorAll('#art [data-pos]').forEach(part=>{
-    const [outer,inner]=part.dataset.pos.split(',').map(Number);
-    part.setAttribute('transform','translate('+(inner+(outer-inner)*ratio)+' 0)');
-  });
-  document.querySelector('#art .leaders').style.opacity=String(Math.max(0,(ratio-.85)/.15));
-}
-$('spread').oninput=e=>spreadLens(e.target.value);
-$('gather').onclick=()=>spreadLens(0);
-$('separate').onclick=()=>spreadLens(100);
-localize();
+$('return').onclick=()=>{reset();$('idea').focus()};
+$('copy').onclick=()=>{if(cached)copy(cached,()=>$('copy').querySelector('span').textContent=msg('done'))};
+$('save').onclick=()=>{if(cached)download(cached+'\n','text/plain;charset=utf-8','MeshBrief.txt')};
 refresh();
-const preset=params.get('example');
-if(samples.has(preset)) useSample(preset,false);
+if(cases.some(item=>item.id===params.get('example')))catalog(params.get('example'));
+else if(!studio && location.protocol!=='file:' && ['glass','wood','grain','drop','bridge','book','reference','car','print'].includes(params.get('example')))location.replace('./checklist.html?lang='+lang+'&example='+params.get('example'));
+else if(params.get('view')==='install')guide('install');
+else if(params.get('view')==='manual')guide('manual');
 })();</script>
 </body>
 </html>

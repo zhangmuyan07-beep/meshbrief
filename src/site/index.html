@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f6f8fb">
+<!--STUDIO-->
+<title>MeshBrief 2.0 · 为你的作品写建模提示词</title>
+<meta name="description" content="下载 MeshBrief Skill，交给自己的 Codex 或 AI 助手。让同一件物体在不同用途下获得不同的建模指令。Bespoke 3D modeling prompts with your own AI agent.">
+<meta property="og:title" content="MeshBrief 2.0 · A 3D modeling skill for your AI agent">
+<meta property="og:description" content="一句想法，根据实际用途设计造型、材质和验收动作。下载轻量 Skill 或试用示例。">
+<link rel="icon" href="data:image/svg+xml,%%ICON%%">
+<style>%%CSS%%</style>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+<symbol id="up" viewBox="0 0 24 24"><path d="m5 19 14-14M6 5h13v13"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+<symbol id="duplicate" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></symbol>
+<symbol id="translate" viewBox="0 0 24 24"><path d="M2 5h12M8 2v3m3 0c-.6 5-3.6 9-8 11m1-8c1 3 3 5 6 7m2 6L17 9l5 12m-8-4h6"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+</defs></svg>
+<header class="shell top">
+  <div class="brand">%%MARK%%<span>MeshBrief</span><code id="edition">2.0</code></div>
+  <nav>
+    <button id="examples" data-k="examples"></button>
+    <a class="repo" href="https://github.com/zhangmuyan07-beep/meshbrief" target="_blank" rel="noopener noreferrer">GitHub<svg><use href="#up"/></svg></a>
+    <button id="language"><svg><use href="#translate"/></svg><span data-k="language"></span></button>
+  </nav>
+</header>
+<main class="shell">
+ <section class="start" aria-labelledby="headline">
+   <h1 id="headline"><span data-k="h1"></span><span data-k="h2"></span></h1>
+   <p id="intro" class="intro" data-k="intro"></p>
+   <div class="download" id="download">
+    <button class="primary" id="get"><svg><use href="#down"/></svg><span data-k="get"></span><small>%%SIZE%% KB</small></button>
+    <button id="how" data-k="how"></button>
+   </div>
+   <div id="editor">
+     <label class="sr" for="idea" data-k="label"></label>
+     <textarea id="idea" maxlength="5000" rows="4" dir="auto" spellcheck="false"></textarea>
+     <div class="controls">
+       <code id="chip">$meshbrief</code>
+       <button class="send" id="submit"><svg><use href="#duplicate"/></svg><span id="go" data-k="go"></span></button>
+     </div>
+   </div>
+   <div class="note"><span id="info" data-k="info"></span> <button id="manual" data-k="manual"></button></div>
+   <div id="feedback" role="status" hidden></div>
+ </section>
+ <section class="stage" id="viewer">
+   <div class="showcase panel" id="featured">
+     <div class="figure-head">
+       <div><small>01 / OPTICS</small><h2 data-k="compare"></h2></div>
+       <div id="toggle" class="seg"></div>
+     </div>
+     <div id="art">%%ART%%</div>
+     <div class="caption" aria-live="polite">
+       <h3 id="quote"></h3>
+       <p id="specific"></p>
+       <button class="link" id="detail"><span data-k="detail"></span><svg><use href="#arrow"/></svg></button>
+     </div>
+   </div>
+   <div id="result" class="panel" hidden>
+     <div class="result-top"><h2 data-k="output"></h2><button class="square" id="return"><svg><use href="#x"/></svg></button></div>
+     <div id="preview" tabindex="0"></div>
+     <div id="actions"><button class="sub" id="save"><svg><use href="#down"/></svg>TXT</button><button class="primary" id="copy"><svg><use href="#duplicate"/></svg><span data-k="copy"></span></button></div>
+   </div>
+ </section>
+</main>
+<footer class="shell">
+ <span><svg><use href="#lock"/></svg><span id="privacy" data-k="privacy"></span></span>
+ <div class="more"><button id="studio" data-k="studio"></button><a id="legacy" href="./checklist.html" data-k="legacy"></a></div>
+</footer>
+<dialog id="dialog" aria-labelledby="heading">
+ <div class="dialog-title"><h2 id="heading"></h2><button class="square" id="close"><svg><use href="#x"/></svg></button></div>
+ <section id="guide"></section>
+ <section id="catalog" hidden>
+  <div id="tabs"></div>
+  <div id="pair"></div>
+ </section>
+ <textarea id="fallback" readonly hidden></textarea>
+</dialog>
+<div class="sr" id="status" aria-live="polite"></div>
+<noscript>请启用 JavaScript，或从 GitHub 仓库直接下载 Skill。Enable JavaScript or get the skill from the repository.</noscript>
+<script>%%JS%%</script>
+</body>
+</html>

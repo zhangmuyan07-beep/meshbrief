@@ -109,7 +109,7 @@ test('all selectable profiles produce well formed text',()=>{
   }
 });
 test('the page is self-contained, does not inject input as HTML or transmit it',()=>{
-  const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+  const html=readFileSync(new URL('../checklist.html',import.meta.url),'utf8');
   assert.match(html,/connect-src 'none'/);
   assert.doesNotMatch(html,/<script\s+src=|<link\b[^>]*rel="stylesheet"|<img\b|\bfetch\(|\bXMLHttpRequest\b|\.innerHTML\s*=|\blocalStorage\b|%%\w+%%/);
   const ids=[...html.matchAll(/ id="([\w-]+)"/g)].map(m=>m[1]);

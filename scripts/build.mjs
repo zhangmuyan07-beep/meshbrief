@@ -1,5 +1,6 @@
-// Run with Node 20+ from any directory. Output is deterministic and self-contained.
+// Run with Node 22.15+ from any directory. Output is deterministic and self-contained.
 import {readFileSync, writeFileSync} from 'node:fs';
+import {skillZip,handbook} from './pack.mjs';
 import {artwork} from './lens.mjs';
 const file=name=>new URL('../'+name,import.meta.url);
 const read=name=>readFileSync(file(name),'utf8').trim();
@@ -19,7 +20,24 @@ const page=read('src/page.html').replace(/%%(\w+)%%/g,(_,key)=>{
   if(!(key in slots))throw Error('Unknown slot '+key);
   return slots[key];
 });
-save('index.html',page+'\n');
+save('checklist.html',page+'\n');
+const archive=skillZip();
+const appCode=[
+  "(()=>{\n'use strict';",
+  "const archive='"+archive.toString('base64')+"';",
+  'const handbook='+JSON.stringify(handbook)+';',
+  read('src/site/cases.mjs').replace(/^export /gm,''),
+  '/*STUDIO_CLIENT*/',
+  read('src/site/ui.mjs'),
+  '})();'
+].join('\n');
+new Function(appCode);
+const updated={...slots,CSS:read('src/site/site.css'),JS:appCode.replace(/<\/script/gi,'<\\/script'),SIZE:(archive.length/1000).toFixed(1)};
+const site=read('src/site/index.html').replace(/%%(\w+)%%/g,(_,key)=>{
+  if(!(key in updated))throw Error('Unknown slot '+key);
+  return updated[key];
+});
+save('index.html',site+'\n');
 const cover=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 504" width="1280" height="504">
 <title>MeshBrief · 3D modeling prompts in plain language</title>
 <defs>
@@ -30,10 +48,10 @@ const cover=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 504" widt
 ${logo.replace('<svg ','<svg x="69" y="70" width="51" height="51" ')}
 <g fill="#14243a" font-family="Inter,Arial,Helvetica,sans-serif">
 <text x="136" y="113" font-size="47" font-weight="bold" letter-spacing="-2">MeshBrief</text>
-<g font-size="56" letter-spacing="-2.2" font-weight="bold"><text x="68" y="225">3D modeling prompts</text><text x="68" y="290" fill="#254ee7">in plain language.</text></g>
-<g font-family="monospace" font-size="19" fill="#475d7c" letter-spacing="1.1"><text x="70" y="411">ZH / EN   ·   OFFLINE   ·   NO API KEY</text></g>
+<g font-size="56" letter-spacing="-2.2" font-weight="bold"><text x="68" y="225">One object.</text><text x="68" y="290" fill="#254ee7">Two different briefs.</text></g>
+<g font-family="monospace" font-size="19" fill="#475d7c" letter-spacing="1.1"><text x="70" y="411">SKILL 2.0   ·   CODEX   ·   ZH / EN</text></g>
 </g>
 ${art.replace('<svg ','<svg x="610" y="10" width="660" height="484" ')}
 </svg>`;
 save('docs/cover.svg',cover+'\n');
-console.log('MeshBrief · '+Buffer.byteLength(page+'\n')+' bytes · '+(process.argv.includes('--check')?'verified':'built'));
+console.log('MeshBrief · '+Buffer.byteLength(site+'\n')+' bytes · '+(process.argv.includes('--check')?'verified':'built'));

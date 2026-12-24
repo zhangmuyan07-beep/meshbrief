@@ -1,0 +1,4 @@
+interface:
+  display_name: "MeshBrief"
+  short_description: "从一句想法推导专属三维建模提示词，按实际用途设计细节与验收方法"
+  default_prompt: "用 $meshbrief 把我的构想写成一段可直接使用的三维建模提示词，保留限制，推导这个作品独有的细节和验收动作。"
